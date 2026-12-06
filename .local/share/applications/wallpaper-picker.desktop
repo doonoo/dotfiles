@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper Picker
+Comment=Pick a wallpaper with previews (SUPER + Shift + W)
+Exec=wallpaper pick
+Icon=preferences-desktop-wallpaper
+Keywords=background;wallpaper;theme;
+Categories=Utility;

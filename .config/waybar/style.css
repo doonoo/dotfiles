@@ -38,7 +38,7 @@ tooltip label { color: @text; padding: 4px; }
 
 /* every module is a pill */
 #custom-launcher, #workspaces, #window, #clock, #mpris, #hardware,
-#pulseaudio, #bluetooth, #network, #tray, #custom-wallpaper, #custom-notification, #custom-power {
+#pulseaudio, #bluetooth, #network, #tray, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power {
   background: alpha(@base, 0.85);
   border: 1px solid alpha(@surface1, 0.6);
   border-radius: 14px;
@@ -93,3 +93,5 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 
 #custom-wallpaper { color: @pink; }
 #custom-wallpaper:hover { background: @surface0; }
+#custom-keybinds { color: @lavender; }
+#custom-keybinds:hover, #custom-wallpaper:hover { background: @surface0; }

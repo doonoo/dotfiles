@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Keybinds
+GenericName=Keyboard Shortcuts Cheat Sheet
+Comment=Searchable list of all Hyprland shortcuts (SUPER + /)
+Exec=keybinds
+Icon=preferences-desktop-keyboard-shortcuts
+Keywords=shortcuts;keyboard;hotkeys;cheat;sheet;help;
+Categories=Utility;

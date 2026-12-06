@@ -51,7 +51,7 @@ inputbar {
   children: [ prompt, entry ];
 }
 prompt { text-color: @mauve; }
-entry  { placeholder: "Search…"; placeholder-color: @overlay0; cursor: text; }
+entry  { placeholder: "Search…"; placeholder-color: @overlay0; text-color: @text; cursor: text; }
 
 mode-switcher { spacing: 8px; }
 button {
