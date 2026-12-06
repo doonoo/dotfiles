@@ -14,3 +14,6 @@ hl.env("GDK_BACKEND",          "wayland,x11,*")
 hl.env("SDL_VIDEODRIVER",      "wayland")
 hl.env("CLUTTER_BACKEND",      "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+-- SSH keys unlocked by GNOME Keyring (gcr-ssh-agent)
+hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/gcr/ssh")

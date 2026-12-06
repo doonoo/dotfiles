@@ -2,6 +2,7 @@
 # │  fish · Catppuccin Mocha                 │
 # ╰──────────────────────────────────────────╯
 fish_add_path ~/.local/bin
+set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/gcr/ssh   # GNOME Keyring SSH agent
 
 if status is-interactive
     set -g fish_greeting ""

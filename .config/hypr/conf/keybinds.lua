@@ -28,6 +28,7 @@ bind(mod .. " + SHIFT + B",    d.exec_cmd("btop-float"), "System monitor")
 bind(mod .. " + A",            d.exec_cmd("claude-term continue"), "Claude Code: continue last chat")
 bind(mod .. " + SHIFT + A",    d.exec_cmd("claude-term resume"),   "Claude Code: pick a past chat")
 bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code: new chat")
+bind(mod .. " + D",            d.exec_cmd("claude-desktop"),       "Claude Desktop")
 
 -- Session
 bind(mod .. " + L",            d.exec_cmd("loginctl lock-session"), "Lock screen")

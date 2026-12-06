@@ -218,7 +218,7 @@
   },
   "custom/claude": {
     "format": "✦",
-    "tooltip-format": "Claude Code\nClick: continue last chat (SUPER + A)\nRight-click: pick a past chat\nMiddle-click: new chat",
+    "tooltip-format": "Claude Code\nClick: continue last chat (SUPER + A)\nRight-click: pick a past chat\nMiddle-click: new chat\nClaude Desktop: SUPER + D",
     "on-click": "claude-term continue",
     "on-click-right": "claude-term resume",
     "on-click-middle": "claude-term new"
