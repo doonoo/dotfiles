@@ -43,6 +43,8 @@ bind(mod .. " + SHIFT + R",    d.exec_cmd("pkill -x waybar"), "Restart top bar")
 bind("Print",                  d.exec_cmd("hyprshot -m region --raw | satty --filename - --output-filename ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png --copy-command wl-copy --early-exit"), "Screenshot region (annotate)")
 bind("SHIFT + Print",          d.exec_cmd("hyprshot -m output -o ~/Pictures/Screenshots"), "Screenshot monitor")
 bind(mod .. " + Print",        d.exec_cmd("hyprshot -m window -o ~/Pictures/Screenshots"), "Screenshot window")
+bind("CTRL + Print",           d.exec_cmd("screenrec region"), "Record screen area (press again to stop)")
+bind("CTRL + SHIFT + Print",   d.exec_cmd("screenrec screen"), "Record whole monitor (press again to stop)")
 bind(mod .. " + SHIFT + S",    d.exec_cmd("hyprshot -m region --clipboard-only"), "Screenshot region to clipboard")
 bind(mod .. " + SHIFT + C",    d.exec_cmd("hyprpicker -a -f hex"), "Color picker")
 

@@ -96,3 +96,5 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #custom-keybinds:hover, #custom-wallpaper:hover { background: @surface0; }
 #custom-claude { color: @mauve; font-size: 20px; padding: 0 14px; }
 #custom-claude:hover { background: @surface0; color: @blue; }
+
+#custom-recording.recording { background: @red; color: @crust; border-radius: 14px; padding: 0 14px; margin-left: 6px; }

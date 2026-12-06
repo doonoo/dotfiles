@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# screenrec [region|screen|status] — press once to start recording, again to stop.
+# Saves to ~/Videos/Recordings and copies the file path to the clipboard.
+DIR="$HOME/Videos/Recordings"
+STATE="${XDG_RUNTIME_DIR:-/tmp}/screenrec.file"
+mkdir -p "$DIR"
+
+refresh_bar() { pkill -x -RTMIN+9 waybar 2>/dev/null; }
+
+if [[ "$1" == status ]]; then
+  if pgrep -x wf-recorder >/dev/null; then
+    printf '{"text":"%s REC","tooltip":"Recording… click to stop","class":"recording"}\n' "$(printf '')"
+  else
+    echo '{"text":"","class":"idle"}'
+  fi
+  exit 0
+fi
+
+# Already recording → stop
+if pgrep -x wf-recorder >/dev/null; then
+  pkill -INT -x wf-recorder
+  sleep 0.5
+  f=$(cat "$STATE" 2>/dev/null)
+  printf '%s' "$f" | wl-copy
+  notify-send -i media-record "Recording saved" "$(basename "$f")\nPath copied — paste it to Claude"
+  refresh_bar
+  exit 0
+fi
+
+command -v wf-recorder >/dev/null || { notify-send "Screen recording" "wf-recorder isn't installed"; exit 1; }
+f="$DIR/$(date +%F_%H-%M-%S).mp4"
+echo "$f" > "$STATE"
+case "${1:-region}" in
+  region)
+    geo=$(slurp -d -b 1e1e2e66 -c cba6f7 -w 2) || exit 0     # Esc cancels
+    wf-recorder -g "$geo" -f "$f" >/dev/null 2>&1 & ;;
+  screen)
+    out=$(hyprctl activeworkspace -j | python3 -c 'import json,sys;print(json.load(sys.stdin)["monitor"])')
+    wf-recorder -o "$out" -f "$f" >/dev/null 2>&1 & ;;
+esac
+disown
+sleep 0.4
+refresh_bar
+notify-send -t 2000 -i media-record "Recording started" "Press the same keys again to stop"

@@ -14,7 +14,8 @@
     "hyprland/window"
   ],
   "modules-center": [
-    "clock"
+    "clock",
+    "custom/recording"
   ],
   "modules-right": [
     "mpris",
@@ -222,5 +223,12 @@
     "on-click": "claude-term continue",
     "on-click-right": "claude-term resume",
     "on-click-middle": "claude-term new"
+  },
+  "custom/recording": {
+    "exec": "screenrec status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "on-click": "screenrec"
   }
 }
