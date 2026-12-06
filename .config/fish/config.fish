@@ -6,6 +6,15 @@ fish_add_path ~/.local/bin
 if status is-interactive
     set -g fish_greeting ""
     fish_config theme choose catppuccin-mocha
+    # purple/blue instead of the theme's pinks
+    set -g fish_color_param b4befe
+    set -g fish_color_redirection cba6f7
+    set -g fish_color_operator cba6f7
+    set -g fish_color_escape 74c7ec
+    set -g fish_color_end cba6f7
+    set -g fish_color_cwd 89b4fa
+    set -g fish_color_user cba6f7
+    set -g fish_pager_color_prefix cba6f7
 
     # Show system info when opening a new terminal (not inside Claude Code / VS Code)
     if not set -q CLAUDECODE; and not set -q VSCODE_PID; and test "$TERM" = xterm-kitty
@@ -44,9 +53,9 @@ if status is-interactive
     # ── Tools ───────────────────────────────────
     # fzf: Ctrl+R history, Ctrl+T files, Alt+C dirs — Catppuccin colors
     set -gx FZF_DEFAULT_OPTS "--height 40% --layout=reverse --border=rounded \
---color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8 \
---color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
---color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 \
+--color=bg+:#313244,bg:#1e1e2e,spinner:#cba6f7,hl:#89b4fa \
+--color=fg:#cdd6f4,header:#89b4fa,info:#cba6f7,pointer:#cba6f7 \
+--color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#89b4fa \
 --color=selected-bg:#45475a,border:#6c7086"
     command -q fzf;      and fzf --fish | source
     command -q zoxide;   and zoxide init fish --cmd cd | source   # `cd` learns your favorite folders

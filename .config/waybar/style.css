@@ -15,7 +15,6 @@
 @define-color yellow   #f9e2af;
 @define-color peach    #fab387;
 @define-color red      #f38ba8;
-@define-color pink     #f5c2e7;
 @define-color lavender #b4befe;
 
 * {
@@ -69,29 +68,29 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 
 #window  { color: @subtext0; }
 #clock   { color: @mauve; padding: 0 18px; }
-#mpris   { color: @green; }
+#mpris   { color: @blue; }
 #mpris.paused { color: @overlay0; }
 
 #hardware { padding: 0 6px; }
 #cpu, #memory, #temperature { padding: 0 8px; }
 #cpu    { color: @blue; }
-#temperature { color: @peach; }
-#temperature.gpu { color: @pink; }
+#temperature { color: @sapphire; }
+#temperature.gpu { color: @mauve; }
 #temperature.critical { color: @red; }
-#memory { color: @teal; }
+#memory { color: @lavender; }
 
 #pulseaudio { color: @lavender; }
 #pulseaudio.muted { color: @overlay0; }
 #bluetooth { color: @sapphire; }
 #bluetooth.disabled, #bluetooth.off { color: @overlay0; }
-#network { color: @green; }
+#network { color: @blue; }
 #network.disconnected { color: @red; }
 #tray > .needs-attention { background: @red; }
-#custom-notification { color: @yellow; }
+#custom-notification { color: @lavender; }
 #custom-power { color: @red; padding: 0 16px 0 14px; }
 #custom-power:hover { background: @red; color: @crust; }
 
-#custom-wallpaper { color: @pink; }
+#custom-wallpaper { color: @mauve; }
 #custom-wallpaper:hover { background: @surface0; }
-#custom-keybinds { color: @lavender; }
+#custom-keybinds { color: @blue; }
 #custom-keybinds:hover, #custom-wallpaper:hover { background: @surface0; }

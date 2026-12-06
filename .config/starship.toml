@@ -15,11 +15,11 @@ format = "[ $path]($style) "
 
 [git_branch]
 symbol = " "
-style = "bold #A6E3A1"
+style = "bold #B4BEFE"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "#F9E2AF"
+style = "#74C7EC"
 format = "[$all_status$ahead_behind]($style) "
 
 [cmd_duration]

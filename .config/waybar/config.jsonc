@@ -79,7 +79,7 @@
         "months": "<span color='#cba6f7'><b>{}</b></span>",
         "days": "<span color='#cdd6f4'>{}</span>",
         "weekdays": "<span color='#89b4fa'><b>{}</b></span>",
-        "today": "<span color='#f38ba8'><b><u>{}</u></b></span>"
+        "today": "<span color='#89b4fa'><b><u>{}</u></b></span>"
       }
     },
     "actions": {
@@ -178,13 +178,13 @@
     "tooltip": false,
     "format": "{icon}",
     "format-icons": {
-      "notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "notification": "<span foreground='#cba6f7'><sup></sup></span>",
       "none": "",
-      "dnd-notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "dnd-notification": "<span foreground='#cba6f7'><sup></sup></span>",
       "dnd-none": "",
-      "inhibited-notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "inhibited-notification": "<span foreground='#cba6f7'><sup></sup></span>",
       "inhibited-none": "",
-      "dnd-inhibited-notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "dnd-inhibited-notification": "<span foreground='#cba6f7'><sup></sup></span>",
       "dnd-inhibited-none": ""
     },
     "return-type": "json",
