@@ -45,6 +45,7 @@ bind("SHIFT + Print",          d.exec_cmd("hyprshot -m output -o ~/Pictures/Scre
 bind(mod .. " + Print",        d.exec_cmd("hyprshot -m window -o ~/Pictures/Screenshots"), "Screenshot window")
 bind("CTRL + Print",           d.exec_cmd("screenrec region"), "Record screen area (press again to stop)")
 bind("CTRL + SHIFT + Print",   d.exec_cmd("screenrec screen"), "Record whole monitor (press again to stop)")
+bind("CTRL + ALT + Print",     d.exec_cmd("screenrec audio"),  "Recording sound: off / computer / mic / both")
 bind(mod .. " + SHIFT + S",    d.exec_cmd("hyprshot -m region --clipboard-only"), "Screenshot region to clipboard")
 bind(mod .. " + SHIFT + C",    d.exec_cmd("hyprpicker -a -f hex"), "Color picker")
 

@@ -1,44 +1,85 @@
 #!/usr/bin/env bash
-# screenrec [region|screen|status] — press once to start recording, again to stop.
-# Saves to ~/Videos/Recordings and copies the file path to the clipboard.
+# screenrec [region|screen|status|audio]
+#   region/screen – press once to start, again to stop (saves to ~/Videos/Recordings)
+#   audio         – cycle sound: off → computer sound → mic → both
+#   status        – JSON for the Waybar module
 DIR="$HOME/Videos/Recordings"
-STATE="${XDG_RUNTIME_DIR:-/tmp}/screenrec.file"
-mkdir -p "$DIR"
+RUN="${XDG_RUNTIME_DIR:-/tmp}"
+STATE="$RUN/screenrec.file"
+MODS="$RUN/screenrec.modules"
+CONF="$HOME/.config/screenrec"
+mkdir -p "$DIR" "$CONF"
+mode=$(cat "$CONF/audio" 2>/dev/null || echo off)
 
 refresh_bar() { pkill -x -RTMIN+9 waybar 2>/dev/null; }
+label() { case "$1" in off) echo "No sound";; system) echo "Computer sound";; mic) echo "Microphone";; both) echo "Computer sound + mic";; esac; }
+sink_monitor() { echo "$(pactl get-default-sink).monitor"; }
+mic_source() {   # first real input that isn't a speaker monitor
+  local d; d=$(pactl get-default-source 2>/dev/null)
+  if [[ -n "$d" && "$d" != *.monitor && "$d" != @* ]] && pactl list sources short | grep -q "	$d	"; then echo "$d"; return; fi
+  pactl list sources short | awk '$2 !~ /\.monitor$/ {print $2; exit}'
+}
+cleanup_modules() { [[ -f "$MODS" ]] && { tac "$MODS" | while read -r m; do pactl unload-module "$m" 2>/dev/null; done; rm -f "$MODS"; }; }
 
-if [[ "$1" == status ]]; then
+case "$1" in
+status)
   if pgrep -x wf-recorder >/dev/null; then
-    printf '{"text":"%s REC","tooltip":"Recording… click to stop","class":"recording"}\n' "$(printf '')"
+    printf '{"text":" REC","tooltip":"Recording (%s) · click to stop","class":"recording"}\n' "$(label "$mode")"
   else
-    echo '{"text":"","class":"idle"}'
+    case "$mode" in off) i="";; system) i="";; mic) i="";; both) i=" ";; esac
+    printf '{"text":"%s","tooltip":"Screen recording · sound: %s\\nClick: record an area · Right-click: change sound","class":"idle"}\n' "$i" "$(label "$mode")"
   fi
-  exit 0
-fi
+  exit 0 ;;
+audio)
+  case "$mode" in off) mode=system;; system) mode=mic;; mic) mode=both;; *) mode=off;; esac
+  echo "$mode" > "$CONF/audio"
+  extra=""; [[ "$mode" == mic || "$mode" == both ]] && [[ -z "$(mic_source)" ]] && extra=" (no mic plugged in right now)"
+  notify-send -t 2000 -i audio-input-microphone "Recording sound" "$(label "$mode")$extra"
+  refresh_bar; exit 0 ;;
+esac
 
 # Already recording → stop
 if pgrep -x wf-recorder >/dev/null; then
   pkill -INT -x wf-recorder
-  sleep 0.5
+  sleep 0.6
+  cleanup_modules
   f=$(cat "$STATE" 2>/dev/null)
   printf '%s' "$f" | wl-copy
   notify-send -i media-record "Recording saved" "$(basename "$f")\nPath copied — paste it to Claude"
-  refresh_bar
-  exit 0
+  refresh_bar; exit 0
 fi
 
 command -v wf-recorder >/dev/null || { notify-send "Screen recording" "wf-recorder isn't installed"; exit 1; }
+
+# Pick the sound device
+audio=()
+mic=$(mic_source)
+case "$mode" in
+  system) audio=(--audio="$(sink_monitor)") ;;
+  mic)    if [[ -n "$mic" ]]; then audio=(--audio="$mic"); else notify-send "No mic found" "Recording without sound"; fi ;;
+  both)
+    if [[ -z "$mic" ]]; then
+      notify-send "No mic found" "Recording computer sound only"; audio=(--audio="$(sink_monitor)")
+    else
+      cleanup_modules
+      pactl load-module module-null-sink sink_name=screenrec_mix sink_properties=device.description=ScreenrecMix >> "$MODS"
+      pactl load-module module-loopback source="$(sink_monitor)" sink=screenrec_mix latency_msec=30 >> "$MODS"
+      pactl load-module module-loopback source="$mic" sink=screenrec_mix latency_msec=30 >> "$MODS"
+      audio=(--audio=screenrec_mix.monitor)
+    fi ;;
+esac
+
 f="$DIR/$(date +%F_%H-%M-%S).mp4"
 echo "$f" > "$STATE"
 case "${1:-region}" in
   region)
-    geo=$(slurp -d -b 1e1e2e66 -c cba6f7 -w 2) || exit 0     # Esc cancels
-    wf-recorder -g "$geo" -f "$f" >/dev/null 2>&1 & ;;
+    geo=$(slurp -d -b 1e1e2e66 -c cba6f7 -w 2) || { cleanup_modules; exit 0; }   # Esc cancels
+    wf-recorder -g "$geo" "${audio[@]}" -f "$f" >/dev/null 2>&1 & ;;
   screen)
     out=$(hyprctl activeworkspace -j | python3 -c 'import json,sys;print(json.load(sys.stdin)["monitor"])')
-    wf-recorder -o "$out" -f "$f" >/dev/null 2>&1 & ;;
+    wf-recorder -o "$out" "${audio[@]}" -f "$f" >/dev/null 2>&1 & ;;
 esac
 disown
 sleep 0.4
 refresh_bar
-notify-send -t 2000 -i media-record "Recording started" "Press the same keys again to stop"
+notify-send -t 2000 -i media-record "Recording started" "Sound: $(label "$mode") · press the same keys again to stop"

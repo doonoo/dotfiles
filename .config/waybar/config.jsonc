@@ -229,6 +229,8 @@
     "return-type": "json",
     "interval": "once",
     "signal": 9,
-    "on-click": "screenrec"
+    "on-click": "screenrec region",
+    "on-click-right": "screenrec audio",
+    "on-click-middle": "screenrec screen"
   }
 }
