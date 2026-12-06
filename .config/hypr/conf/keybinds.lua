@@ -5,7 +5,7 @@ local d   = hl.dsp
 
 local terminal    = "kitty"
 local fileManager = "dolphin"
-local browser     = "chromium"
+local browser     = "brave"
 local launcher    = "rofi -show drun"
 
 local function bind(keys, action, desc, opts)

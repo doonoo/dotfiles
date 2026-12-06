@@ -93,8 +93,8 @@
     "player-icons": {
       "default": "",
       "spotify": "",
-      "chromium": "",
-      "firefox": ""
+      "firefox": "",
+      "brave": ""
     },
     "status-icons": {
       "paused": ""
