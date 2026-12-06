@@ -2,7 +2,7 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sleep 0.5 && wallpaper restore")
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("waybar-run")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("swayosd-server")

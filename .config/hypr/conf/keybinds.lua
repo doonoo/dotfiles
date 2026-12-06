@@ -33,7 +33,7 @@ bind(mod .. " + N",            d.exec_cmd("swaync-client -t -sw"), "Notification
 bind(mod .. " + W",            d.exec_cmd("wallpaper random"),     "Random wallpaper")
 bind(mod .. " + SHIFT + W",    d.exec_cmd("wallpaper pick"),       "Pick wallpaper")
 bind(mod .. " + SHIFT + N",    d.exec_cmd("nightlight"),           "Toggle night light")
-bind(mod .. " + SHIFT + R",    d.exec_cmd("pkill waybar; waybar"), "Restart top bar")
+bind(mod .. " + SHIFT + R",    d.exec_cmd("pkill -x waybar"), "Restart top bar")
 
 -- Screenshots & color picker
 bind("Print",                  d.exec_cmd("hyprshot -m region --raw | satty --filename - --output-filename ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png --copy-command wl-copy --early-exit"), "Screenshot region (annotate)")

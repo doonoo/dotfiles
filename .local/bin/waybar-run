@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Keep Waybar alive: restart it if it crashes (e.g. when it starts before Hyprland is ready).
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/waybar-run.lock"
+flock -n 9 || exit 0          # only one supervisor at a time
+pkill -x waybar
+while true; do
+  waybar >>"$HOME/.cache/waybar.log" 2>&1
+  sleep 1
+done
