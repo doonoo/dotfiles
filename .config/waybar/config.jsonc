@@ -22,6 +22,7 @@
     "bluetooth",
     "network",
     "tray",
+    "custom/wallpaper",
     "custom/notification",
     "custom/power"
   ],
@@ -196,5 +197,16 @@
     "format": "⏻",
     "tooltip-format": "Power menu (SUPER + M)",
     "on-click": "wlogout -b 5 -T 400 -B 400"
+  },
+  "custom/wallpaper": {
+    "exec": "wallpaper status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "wallpaper pick",
+    "on-click-right": "wallpaper random",
+    "on-scroll-up": "wallpaper prev",
+    "on-scroll-down": "wallpaper next",
+    "on-click-middle": "kitty --class floating-term -o initial_window_width=700 -o initial_window_height=220 sh -c 'sddm-wallpaper; sleep 2'"
   }
 }

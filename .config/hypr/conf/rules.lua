@@ -37,3 +37,6 @@ hl.layer_rule({ match = { namespace = "swayosd" },             blur = true, igno
 
 -- Floating btop (SUPER + SHIFT + B)
 hl.window_rule({ match = { class = "^(btop-float)$" }, float = true, center = true, size = "1100 700" })
+
+-- Small floating terminal (used by bar buttons)
+hl.window_rule({ match = { class = "^(floating-term)$" }, float = true, center = true, size = "700 220" })

@@ -1,18 +1,56 @@
 #!/usr/bin/env bash
-# wallpaper [random|pick|restore|<file>]  — sets wallpaper on all monitors via awww
+# wallpaper [pick|random|next|prev|restore|<file>]
+#   pick    – visual grid picker with thumbnails (rofi)
+#   random  – random wallpaper
+#   next/prev – step through the folder alphabetically
 DIR="$HOME/Pictures/Wallpapers"
 STATE="$HOME/.cache/current_wallpaper"
+THUMBS="$HOME/.cache/wallpaper-thumbs"
 DEFAULT="$DIR/cottages-river.png"
 
+list() { find "$DIR" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) | sort; }
+current() { readlink -f "$STATE" 2>/dev/null; }
+
 set_wall() {
+  [[ -f "$1" ]] || { notify-send "Wallpaper" "File not found: $1"; exit 1; }
   awww img "$1" --transition-type grow --transition-pos 0.85,0.95 \
        --transition-duration 1.2 --transition-fps 60 --transition-bezier .25,1,.5,1
   ln -sf "$1" "$STATE"
+  pkill -RTMIN+8 waybar 2>/dev/null   # refresh the bar's wallpaper tooltip
 }
 
-case "${1:-random}" in
-  random)  set_wall "$(find "$DIR" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) ! -samefile "$STATE" 2>/dev/null | shuf -n1)" ;;
-  pick)    choice=$(find "$DIR" -type f -printf '%f\n' | sort | rofi -dmenu -i -p 'Wallpaper') && set_wall "$DIR/$choice" ;;
-  restore) [[ -e "$STATE" ]] && set_wall "$(readlink -f "$STATE")" || set_wall "$DEFAULT" ;;
+thumbs() {  # build/refresh small previews so the picker opens fast
+  mkdir -p "$THUMBS"
+  while read -r f; do
+    t="$THUMBS/$(basename "${f%.*}").jpg"
+    [[ -f "$t" && "$t" -nt "$f" ]] || ffmpeg -loglevel error -y -i "$f" -vf "scale=480:-1" -frames:v 1 "$t"
+  done < <(list)
+}
+
+step() {  # step +1 | -1
+  mapfile -t all < <(list); cur=$(current); n=${#all[@]}
+  for i in "${!all[@]}"; do [[ "${all[$i]}" == "$cur" ]] && break; done
+  set_wall "${all[$(( (i + $1 + n) % n ))]}"
+}
+
+case "${1:-pick}" in
+  pick)
+    thumbs
+    choice=$(list | while read -r f; do
+               name=$(basename "${f%.*}")
+               printf '%s\0icon\x1f%s\n' "$name" "$THUMBS/$name.jpg"
+             done | rofi -dmenu -i -p "Wallpaper" -show-icons -theme-str '
+               window   { width: 1180px; }
+               listview { columns: 4; lines: 3; spacing: 12px; flow: horizontal; }
+               element  { orientation: vertical; padding: 10px; spacing: 8px; border-radius: 12px; }
+               element-icon { size: 240px; border-radius: 10px; horizontal-align: 0.5; }
+               element-text { horizontal-align: 0.5; }
+               mode-switcher { enabled: false; }')
+    [[ -n "$choice" ]] && set_wall "$(list | grep -m1 "/$choice\.")" ;;
+  random)  set_wall "$(list | grep -vxF "$(current)" | shuf -n1)" ;;
+  next)    step 1 ;;
+  prev)    step -1 ;;
+  restore) [[ -e "$STATE" ]] && set_wall "$(current)" || set_wall "$DEFAULT" ;;
+  status)  printf '{"text":"%s","tooltip":"Wallpaper: %s\\nClick: pick · Right-click: random\\nScroll: next/prev · Middle-click: use on login screen"}\n' "$(printf '')" "$(basename "$(current)")" ;;
   *)       set_wall "$(readlink -f "$1")" ;;
 esac
