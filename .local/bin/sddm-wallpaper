@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# sddm-wallpaper [file]  — copy a wallpaper to the login screen (default: current desktop wallpaper)
+set -e
+WALL=$(readlink -f "${1:-$HOME/.cache/current_wallpaper}")
+T=/usr/share/sddm/themes/catppuccin-mocha-mauve
+sudo install -m644 "$WALL" "$T/backgrounds/wallpaper.png"
+sudo sed -i 's|^Background=.*|Background="backgrounds/wallpaper.png"|' "$T/theme.conf.user"
+sudo rm -f "$T/backgrounds/astronaut.png"
+echo "Login screen wallpaper set to: $(basename "$WALL")"

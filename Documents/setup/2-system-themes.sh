@@ -4,7 +4,7 @@
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run me with sudo."; exit 1; }
 USER_HOME=$(getent passwd "${SUDO_USER:-emmanuel}" | cut -d: -f6)
-WALL="$USER_HOME/Pictures/Wallpapers/astronaut.png"
+WALL="$(readlink -f "$USER_HOME/.cache/current_wallpaper" 2>/dev/null || echo "$USER_HOME/Pictures/Wallpapers/cottages-river.png")"
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 
 set_grub() {  # set_grub KEY VALUE  (replace or append in /etc/default/grub)
@@ -30,13 +30,13 @@ plymouth-set-default-theme -R catppuccin-mocha
 
 step "3/4  SDDM login screen: Catppuccin Mocha (mauve) + your wallpaper"
 SDDM_THEME=/usr/share/sddm/themes/catppuccin-mocha-mauve
-install -m644 "$WALL" "$SDDM_THEME/backgrounds/astronaut.png"
+install -m644 "$WALL" "$SDDM_THEME/backgrounds/wallpaper.png"
 cat > "$SDDM_THEME/theme.conf.user" <<'EOF'
 [General]
 Font="Inter"
 FontSize=11
 CustomBackground="true"
-Background="backgrounds/astronaut.png"
+Background="backgrounds/wallpaper.png"
 EOF
 mkdir -p /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/10-theme.conf <<'EOF'
