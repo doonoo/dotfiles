@@ -9,6 +9,7 @@
   "spacing": 6,
   "modules-left": [
     "custom/launcher",
+    "custom/claude",
     "hyprland/workspaces",
     "hyprland/window"
   ],
@@ -214,5 +215,12 @@
     "format": "",
     "tooltip-format": "Keyboard shortcuts (SUPER + /)",
     "on-click": "keybinds"
+  },
+  "custom/claude": {
+    "format": "✦",
+    "tooltip-format": "Claude Code\nClick: continue last chat (SUPER + A)\nRight-click: pick a past chat\nMiddle-click: new chat",
+    "on-click": "claude-term continue",
+    "on-click-right": "claude-term resume",
+    "on-click-middle": "claude-term new"
   }
 }

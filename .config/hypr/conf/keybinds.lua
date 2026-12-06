@@ -25,6 +25,9 @@ bind(mod .. " + PERIOD",       d.exec_cmd("rofi -show run"), "Run command")
 bind(mod .. " + SHIFT + V",    d.exec_cmd("cliphist list | rofi -dmenu -p 'Clipboard' -display-columns 2 | cliphist decode | wl-copy"), "Clipboard history")
 bind(mod .. " + SLASH",        d.exec_cmd("keybinds"),  "Show keybinds")
 bind(mod .. " + SHIFT + B",    d.exec_cmd("btop-float"), "System monitor")
+bind(mod .. " + A",            d.exec_cmd("claude-term continue"), "Claude Code: continue last chat")
+bind(mod .. " + SHIFT + A",    d.exec_cmd("claude-term resume"),   "Claude Code: pick a past chat")
+bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code: new chat")
 
 -- Session
 bind(mod .. " + L",            d.exec_cmd("loginctl lock-session"), "Lock screen")

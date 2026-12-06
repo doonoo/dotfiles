@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code — Continue
+Comment=Jump back into your last Claude Code chat
+Exec=claude-term continue
+Icon=claude-code-term
+Keywords=claude;ai;assistant;chat;code;
+Categories=Development;Utility;

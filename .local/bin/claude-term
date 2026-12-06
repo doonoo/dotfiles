@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# claude-term [new|resume|continue] — open Claude Code in a kitty window, in your home folder
+case "${1:-continue}" in
+  new)      args="" ;;
+  resume)   args="--resume" ;;
+  continue) args="--continue" ;;
+esac
+exec kitty --class claude-code --directory "$HOME" fish -C "claude $args"

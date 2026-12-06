@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code — Resume
+Comment=Pick a past Claude Code chat
+Exec=claude-term resume
+Icon=claude-code-term
+Keywords=claude;ai;assistant;chat;code;
+Categories=Development;Utility;

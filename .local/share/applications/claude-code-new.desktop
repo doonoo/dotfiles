@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=Start a new Claude Code chat
+Exec=claude-term new
+Icon=claude-code-term
+Keywords=claude;ai;assistant;chat;code;
+Categories=Development;Utility;
