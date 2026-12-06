@@ -1,0 +1,7 @@
+{
+  "name": "emmanuel-mods",
+  "owner": { "name": "doonoo" },
+  "plugins": [
+    { "name": "catppuccin-mocha", "source": "./mods/catppuccin-mocha", "description": "Catppuccin Mocha look for Claude Code (terminal) and Claude Desktop" }
+  ]
+}

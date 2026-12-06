@@ -11,7 +11,16 @@
     "hookify@claude-plugins-official": true,
     "commit-commands@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
-    "theme-examples@claude-plugins-official": true
+    "theme-examples@claude-plugins-official": true,
+    "catppuccin-mocha@emmanuel-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "emmanuel-mods": {
+      "source": {
+        "source": "directory",
+        "path": "/home/emmanuel/Projects/claude-mods"
+      }
+    }
   },
   "theme": "auto"
 }
