@@ -21,12 +21,13 @@ export function buildScene(t: Theme, cols: number, rows: number): Grid {
   const glow = mix(t.bg, t.accent3, 0.45)      // windows / flags
   const star = mix(t.bg, t.fg, 0.35)
   const r = rng(cols * 31 + rows)
-  const ground = rows - 1
-  const sceneH = Math.min(rows - 2, 18)
+  // Sit above the prompt, status line and mascot band so nothing peeks through them
+  const ground = rows - 1 - Math.min(12, Math.floor(rows / 3))
+  const sceneH = Math.max(6, Math.min(ground - 2, 18))
 
   // stars + moon in the sky
   for (let i = 0; i < Math.floor(cols * rows / 90); i++) {
-    const x = Math.floor(r() * cols), y = Math.floor(r() * Math.max(1, rows - sceneH))
+    const x = Math.floor(r() * cols), y = Math.floor(r() * Math.max(1, ground - sceneH))
     set(x, y, r() < 0.15 ? '✦' : '·', star)
   }
   set(cols - 9, 2, '●', mix(t.bg, t.accent3, 0.6))
