@@ -1,7 +1,13 @@
 {
   "name": "emmanuel-mods",
-  "owner": { "name": "doonoo" },
+  "owner": {
+    "name": "doonoo"
+  },
   "plugins": [
-    { "name": "catppuccin-mocha", "source": "./mods/catppuccin-mocha", "description": "Catppuccin Mocha look for Claude Code (terminal) and Claude Desktop" }
+    {
+      "name": "knight-rice",
+      "source": "./mods/knight-rice",
+      "description": "Pixel knight mascot, pixel scenes and a /themes picker for Claude Code"
+    }
   ]
 }

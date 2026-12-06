@@ -1,0 +1,6 @@
+{
+  "name": "knight-rice",
+  "version": "0.1.0",
+  "description": "Pixel knight mascot + info band, pixel scene behind the chat, and a /themes picker that recolors Claude Code, the status line and kitty together.",
+  "types": "./types/index.d.ts"
+}

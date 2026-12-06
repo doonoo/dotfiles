@@ -29,6 +29,7 @@ bind(mod .. " + A",            d.exec_cmd("claude-term continue"), "Claude Code:
 bind(mod .. " + SHIFT + A",    d.exec_cmd("claude-term resume"),   "Claude Code: pick a past chat")
 bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code: new chat")
 bind(mod .. " + D",            d.exec_cmd("claude-desktop"),       "Claude Desktop")
+bind(mod .. " + O",              d.exec_cmd("stably-orca"), "Orca (agents workspace)")
 
 -- Session
 bind(mod .. " + L",            d.exec_cmd("loginctl lock-session"), "Lock screen")

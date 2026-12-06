@@ -18,6 +18,16 @@ MAUVE, BLUE, LAVENDER, SAPPHIRE = "cba6f7", "89b4fa", "b4befe", "74c7ec"
 SURFACE0, SURFACE1, CRUST, TEXT = "313244", "45475a", "11111b", "cdd6f4"
 PEACH, RED = "fab387", "f38ba8"
 
+# Colors chosen with /themes (knight-rice mod) override the defaults
+try:
+    _t = json.load(open(os.path.expanduser("~/.cache/claude-rice/theme.json")))
+    _h = lambda k, d: (_t.get(k) or d).lstrip("#")
+    MAUVE, BLUE, LAVENDER = _h("accent", MAUVE), _h("accent2", BLUE), _h("accent3", LAVENDER)
+    SURFACE0, CRUST, TEXT, SAPPHIRE = _h("surface", SURFACE0), _h("crust", CRUST), _h("text", TEXT), _h("accent3", SAPPHIRE)
+    SURFACE1 = _h("muted", SURFACE1)
+except Exception:
+    pass
+
 def fg(h): return f"\033[38;2;{int(h[0:2],16)};{int(h[2:4],16)};{int(h[4:6],16)}m"
 def bg(h): return f"\033[48;2;{int(h[0:2],16)};{int(h[2:4],16)};{int(h[4:6],16)}m"
 RESET, BOLD = "\033[0m", "\033[1m"
