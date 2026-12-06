@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# wallpaper [random|pick|restore|<file>]  — sets wallpaper on all monitors via awww
+DIR="$HOME/Pictures/Wallpapers"
+STATE="$HOME/.cache/current_wallpaper"
+DEFAULT="$DIR/astronaut.png"
+
+set_wall() {
+  awww img "$1" --transition-type grow --transition-pos 0.85,0.95 \
+       --transition-duration 1.2 --transition-fps 60 --transition-bezier .25,1,.5,1
+  ln -sf "$1" "$STATE"
+}
+
+case "${1:-random}" in
+  random)  set_wall "$(find "$DIR" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) ! -samefile "$STATE" 2>/dev/null | shuf -n1)" ;;
+  pick)    choice=$(find "$DIR" -type f -printf '%f\n' | sort | rofi -dmenu -i -p 'Wallpaper') && set_wall "$DIR/$choice" ;;
+  restore) [[ -e "$STATE" ]] && set_wall "$(readlink -f "$STATE")" || set_wall "$DEFAULT" ;;
+  *)       set_wall "$(readlink -f "$1")" ;;
+esac

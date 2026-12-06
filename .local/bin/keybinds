@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Searchable list of Hyprland keybinds (SUPER + /)."""
+import json, subprocess
+
+MODS = [(64, "SUPER"), (1, "SHIFT"), (4, "CTRL"), (8, "ALT")]
+binds = json.loads(subprocess.run(["hyprctl", "binds", "-j"], capture_output=True, text=True).stdout)
+lines = []
+for b in binds:
+    desc = b.get("description")
+    if not desc:
+        continue
+    mods = " + ".join(name for bit, name in MODS if b["modmask"] & bit)
+    key = b["key"].replace("mouse_down", "Scroll down").replace("mouse_up", "Scroll up")
+    combo = f"{mods} + {key}" if mods else key
+    lines.append(f"{combo:<30} {desc}")
+
+subprocess.run(["rofi", "-dmenu", "-i", "-p", "Keybinds",
+                "-theme-str", "window {width: 780px;} listview {lines: 14;}"],
+               input="\n".join(lines), text=True, stdout=subprocess.DEVNULL)

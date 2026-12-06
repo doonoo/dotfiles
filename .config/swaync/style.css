@@ -1,0 +1,73 @@
+/* swaync · Catppuccin Mocha */
+@define-color base     #1e1e2e;
+@define-color mantle   #181825;
+@define-color crust    #11111b;
+@define-color surface0 #313244;
+@define-color surface1 #45475a;
+@define-color overlay0 #6c7086;
+@define-color text     #cdd6f4;
+@define-color subtext0 #a6adc8;
+@define-color mauve    #cba6f7;
+@define-color red      #f38ba8;
+
+* { font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif; font-size: 13px; }
+
+.notification-row { outline: none; background: transparent; }
+.notification-row:focus, .notification-row:hover { background: transparent; }
+
+.notification {
+  background: alpha(@base, 0.92);
+  border: 1px solid alpha(@surface1, 0.8);
+  border-radius: 14px;
+  margin: 6px 12px;
+  padding: 0;
+  box-shadow: 0 4px 14px alpha(@crust, 0.5);
+}
+.notification.critical { border-color: @red; }
+.notification-content { padding: 10px; }
+.notification-default-action, .notification-action {
+  background: transparent; border: none; color: @text; border-radius: 14px;
+}
+.notification-default-action:hover, .notification-action:hover { background: alpha(@surface0, 0.6); }
+.notification-action { border-top: 1px solid @surface0; border-radius: 0 0 14px 14px; }
+
+.summary   { color: @text; font-weight: 700; font-size: 14px; }
+.time      { color: @overlay0; font-size: 11px; margin-right: 24px; }
+.body      { color: @subtext0; }
+.image     { border-radius: 10px; margin-right: 8px; }
+
+.close-button {
+  background: @surface0; color: @text; border-radius: 99px;
+  min-width: 22px; min-height: 22px; margin: 8px; padding: 0; border: none;
+}
+.close-button:hover { background: @red; color: @crust; }
+
+.control-center {
+  background: alpha(@base, 0.94);
+  border: 2px solid @mauve;
+  border-radius: 16px;
+  padding: 10px;
+  color: @text;
+}
+.control-center-list { background: transparent; }
+.control-center-list-placeholder { color: @overlay0; }
+
+.widget-title { margin: 8px; font-size: 16px; font-weight: 700; color: @mauve; }
+.widget-title > button {
+  background: @surface0; color: @text; border: none; border-radius: 10px; padding: 4px 12px;
+}
+.widget-title > button:hover { background: @red; color: @crust; }
+
+.widget-dnd { margin: 8px; color: @subtext0; }
+.widget-dnd > switch { background: @surface0; border-radius: 99px; border: none; }
+.widget-dnd > switch:checked { background: @mauve; }
+.widget-dnd > switch slider { background: @text; border-radius: 99px; }
+
+.widget-mpris { margin: 8px; }
+.widget-mpris-player { background: @surface0; border-radius: 12px; padding: 8px; }
+.widget-mpris-title { font-weight: 700; color: @text; }
+.widget-mpris-subtitle { color: @subtext0; }
+
+.widget-volume { background: @surface0; border-radius: 12px; margin: 8px; padding: 6px 10px; color: @mauve; }
+.widget-volume trough { background: @surface1; border-radius: 99px; min-height: 6px; }
+.widget-volume highlight { background: @mauve; border-radius: 99px; }

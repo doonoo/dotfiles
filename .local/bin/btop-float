@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec kitty --class btop-float -o initial_window_width=1100 -o initial_window_height=700 btop

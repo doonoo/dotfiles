@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Toggle warm night-light (hyprsunset)
+if pgrep -x hyprsunset >/dev/null; then
+  pkill -x hyprsunset && notify-send -i weather-clear "Night light" "Off"
+else
+  hyprsunset -t 4000 >/dev/null 2>&1 & disown
+  notify-send -i weather-clear-night "Night light" "On (4000K)"
+fi

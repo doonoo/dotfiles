@@ -5,16 +5,16 @@ format = "$os$directory$git_branch$git_status$python$nodejs$rust$cmd_duration$li
 disabled = false
 style = "bold blue"
 [os.symbols]
-Arch = " "
+Arch = " "
 
 [directory]
 style = "bold #89B4FA"
 truncation_length = 3
 truncation_symbol = "…/"
-format = "[ $path]($style) "
+format = "[ $path]($style) "
 
 [git_branch]
-symbol = " "
+symbol = " "
 style = "bold #A6E3A1"
 format = "[$symbol$branch]($style) "
 
@@ -25,15 +25,15 @@ format = "[$all_status$ahead_behind]($style) "
 [cmd_duration]
 min_time = 2000
 style = "#6C7086"
-format = "[ $duration]($style)"
+format = "[ $duration]($style)"
 
 [character]
 success_symbol = "[❯](bold #CBA6F7)"
 error_symbol = "[❯](bold #F38BA8)"
 
 [python]
-symbol = " "
+symbol = " "
 [nodejs]
-symbol = " "
+symbol = " "
 [rust]
-symbol = " "
+symbol = " "

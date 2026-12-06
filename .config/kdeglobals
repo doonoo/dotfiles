@@ -1,0 +1,7 @@
+[Icons]
+Theme=Papirus-Dark
+
+[General]
+TerminalApplication=kitty
+fixed=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1

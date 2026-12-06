@@ -1,0 +1,90 @@
+-- ── Keybindings ─────────────────────────────────────────
+-- Press SUPER + /  to see all of these in a searchable list.
+local mod = "SUPER"
+local d   = hl.dsp
+
+local terminal    = "kitty"
+local fileManager = "dolphin"
+local browser     = "chromium"
+local launcher    = "rofi -show drun"
+
+local function bind(keys, action, desc, opts)
+    opts = opts or {}
+    opts.description = desc
+    hl.bind(keys, action, opts)
+end
+
+-- Apps
+bind(mod .. " + Q",            d.exec_cmd(terminal),    "Terminal")
+bind(mod .. " + RETURN",       d.exec_cmd(terminal),    "Terminal")
+bind(mod .. " + E",            d.exec_cmd(fileManager), "File manager")
+bind(mod .. " + B",            d.exec_cmd(browser),     "Browser")
+bind(mod .. " + R",            d.exec_cmd(launcher),    "App launcher")
+bind(mod .. " + SPACE",        d.exec_cmd(launcher),    "App launcher")
+bind(mod .. " + PERIOD",       d.exec_cmd("rofi -show run"), "Run command")
+bind(mod .. " + SHIFT + V",    d.exec_cmd("cliphist list | rofi -dmenu -p 'Clipboard' -display-columns 2 | cliphist decode | wl-copy"), "Clipboard history")
+bind(mod .. " + SLASH",        d.exec_cmd("keybinds"),  "Show keybinds")
+bind(mod .. " + SHIFT + B",    d.exec_cmd("btop-float"), "System monitor")
+
+-- Session
+bind(mod .. " + L",            d.exec_cmd("loginctl lock-session"), "Lock screen")
+bind(mod .. " + M",            d.exec_cmd("wlogout -b 5 -T 400 -B 400"), "Power menu")
+bind(mod .. " + N",            d.exec_cmd("swaync-client -t -sw"), "Notification center")
+bind(mod .. " + W",            d.exec_cmd("wallpaper random"),     "Random wallpaper")
+bind(mod .. " + SHIFT + W",    d.exec_cmd("wallpaper pick"),       "Pick wallpaper")
+bind(mod .. " + SHIFT + N",    d.exec_cmd("nightlight"),           "Toggle night light")
+bind(mod .. " + SHIFT + R",    d.exec_cmd("pkill waybar; waybar"), "Restart top bar")
+
+-- Screenshots & color picker
+bind("Print",                  d.exec_cmd("hyprshot -m region --raw | satty --filename - --output-filename ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png --copy-command wl-copy --early-exit"), "Screenshot region (annotate)")
+bind("SHIFT + Print",          d.exec_cmd("hyprshot -m output -o ~/Pictures/Screenshots"), "Screenshot monitor")
+bind(mod .. " + Print",        d.exec_cmd("hyprshot -m window -o ~/Pictures/Screenshots"), "Screenshot window")
+bind(mod .. " + SHIFT + S",    d.exec_cmd("hyprshot -m region --clipboard-only"), "Screenshot region to clipboard")
+bind(mod .. " + SHIFT + C",    d.exec_cmd("hyprpicker -a -f hex"), "Color picker")
+
+-- Windows
+bind(mod .. " + C",            d.window.close(),                         "Close window")
+bind(mod .. " + V",            d.window.float({ action = "toggle" }),    "Toggle floating")
+bind(mod .. " + F",            d.window.fullscreen({ mode = "fullscreen", action = "toggle" }), "Fullscreen")
+bind(mod .. " + SHIFT + F",    d.window.fullscreen({ mode = "maximized",  action = "toggle" }), "Maximize")
+bind(mod .. " + P",            d.window.pseudo(),                        "Pseudo-tile")
+bind(mod .. " + J",            d.layout("togglesplit"),                  "Toggle split direction")
+bind(mod .. " + T",            d.window.pin(),                           "Pin floating window")
+bind(mod .. " + TAB",          d.window.cycle_next(),                    "Cycle windows")
+
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    bind(mod .. " + " .. dir,             d.focus({ direction = dir }),       "Focus " .. dir)
+    bind(mod .. " + SHIFT + " .. dir,     d.window.move({ direction = dir }), "Move window " .. dir)
+end
+local step = 40
+bind(mod .. " + CTRL + left",  d.window.resize({ x = -step, y = 0, relative = true }), "Resize narrower", { repeating = true })
+bind(mod .. " + CTRL + right", d.window.resize({ x =  step, y = 0, relative = true }), "Resize wider",    { repeating = true })
+bind(mod .. " + CTRL + up",    d.window.resize({ x = 0, y = -step, relative = true }), "Resize shorter",  { repeating = true })
+bind(mod .. " + CTRL + down",  d.window.resize({ x = 0, y =  step, relative = true }), "Resize taller",   { repeating = true })
+
+-- Workspaces
+for i = 1, 10 do
+    local key = i % 10
+    bind(mod .. " + " .. key,         d.focus({ workspace = i }),       "Go to workspace " .. i)
+    bind(mod .. " + SHIFT + " .. key, d.window.move({ workspace = i }), "Move window to workspace " .. i)
+end
+bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "Toggle scratchpad")
+bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
+bind(mod .. " + mouse_down",   d.focus({ workspace = "e+1" }), "Next workspace")
+bind(mod .. " + mouse_up",     d.focus({ workspace = "e-1" }), "Previous workspace")
+bind(mod .. " + CTRL + ALT + right", d.focus({ workspace = "e+1" }), "Next workspace")
+bind(mod .. " + CTRL + ALT + left",  d.focus({ workspace = "e-1" }), "Previous workspace")
+
+-- Mouse
+hl.bind(mod .. " + mouse:272", d.window.drag(),   { mouse = true })
+hl.bind(mod .. " + mouse:273", d.window.resize(), { mouse = true })
+
+-- Media keys (with on-screen pop-up)
+bind("XF86AudioRaiseVolume", d.exec_cmd("swayosd-client --output-volume raise"),      "Volume up",   { locked = true, repeating = true })
+bind("XF86AudioLowerVolume", d.exec_cmd("swayosd-client --output-volume lower"),      "Volume down", { locked = true, repeating = true })
+bind("XF86AudioMute",        d.exec_cmd("swayosd-client --output-volume mute-toggle"), "Mute",        { locked = true })
+bind("XF86AudioMicMute",     d.exec_cmd("swayosd-client --input-volume mute-toggle"),  "Mute mic",    { locked = true })
+bind("XF86AudioNext",  d.exec_cmd("playerctl next"),       "Next track",  { locked = true })
+bind("XF86AudioPrev",  d.exec_cmd("playerctl previous"),   "Prev track",  { locked = true })
+bind("XF86AudioPlay",  d.exec_cmd("playerctl play-pause"), "Play/pause",  { locked = true })
+bind("XF86AudioPause", d.exec_cmd("playerctl play-pause"), "Play/pause",  { locked = true })
