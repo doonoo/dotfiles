@@ -33,8 +33,8 @@ grep -o 'built ([a-z0-9]*)' "$LOG" | tail -1 || true
 
 echo "==> Replacing the old package"
 pkill -x straitbible 2>/dev/null || true
-if pacman -Q straitbible >/dev/null 2>&1; then pacman -R --noconfirm straitbible; fi
-pacman -R --noconfirm straitbible-git-debug 2>/dev/null || true
+if pacman -Qq | grep -qx straitbible; then pacman -R --noconfirm straitbible; fi
+if pacman -Qq | grep -qx straitbible-git-debug; then pacman -R --noconfirm straitbible-git-debug; fi
 pacman -U --noconfirm "$PKG"
 
 echo "==> Done:"
