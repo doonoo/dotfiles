@@ -38,11 +38,16 @@ ShellRoot {
     onOpenChanged: if (open) { Hyprland.refreshWorkspaces(); Hyprland.refreshToplevels() }
 
     Process { id: proc }
-    function hypr(lua) {
+    function hypr(lua, keepOpen) {
         proc.command = ["hyprctl", "eval", lua]
         proc.running = true
-        root.open = false
+        if (!keepOpen) root.open = false
     }
+    function moveWindow(addr, id) {
+        hypr("hl.dispatch(hl.dsp.window.move({ workspace = '" + id + "', window = 'address:" + addr + "', follow = false }))", true)
+        refresh.restart()
+    }
+    Timer { id: refresh; interval: 150; onTriggered: { Hyprland.refreshToplevels(); Hyprland.refreshWorkspaces() } }
     function goWorkspace(id) { hypr("hl.dispatch(hl.dsp.focus({ workspace = '" + id + "' }))") }
     function goWindow(addr) { hypr("hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))") }
 
@@ -69,6 +74,22 @@ ShellRoot {
             readonly property real cardW: Math.min(360, (width - 80 - (perRow - 1) * 24) / perRow)
             readonly property real cardH: cardW * modelData.height / modelData.width
             readonly property real scale: cardW / modelData.width
+
+            // Drag and drop state
+            property var dragWin: null        // HyprlandToplevel being dragged
+            property real dragW: 0
+            property real dragH: 0
+            property point dragPos: Qt.point(0, 0)
+            property point dragOffset: Qt.point(0, 0)
+            property int dropId: -1
+            function cardAt(px, py) {           // px/py in window coordinates -> desktop id or -1
+                for (let i = 0; i < cards.count; i++) {
+                    const c = cards.itemAt(i)
+                    const p = c.mapFromItem(null, px, py)
+                    if (p.x >= 0 && p.y >= 0 && p.x <= c.width && p.y <= c.height) return c.wsId
+                }
+                return -1
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -103,6 +124,7 @@ ShellRoot {
                     spacing: 24
 
                     Repeater {
+                        id: cards
                         model: win.ids
 
                         Column {
@@ -124,9 +146,10 @@ ShellRoot {
                                 radius: 12
                                 color: root.base
                                 clip: true
-                                border.width: 2
-                                border.color: card.wsId === win.activeId ? root.mauve
+                                border.color: win.dragWin && win.dropId === card.wsId ? root.blue
+                                    : card.wsId === win.activeId ? root.mauve
                                     : bgArea.containsMouse ? root.blue : root.surface1
+                                border.width: win.dragWin && win.dropId === card.wsId ? 3 : 2
 
                                 MouseArea {
                                     id: bgArea
@@ -176,11 +199,38 @@ ShellRoot {
                                             color: root.text
                                             font { family: "JetBrainsMono Nerd Font"; pixelSize: 10 }
                                         }
+                                        opacity: win.dragWin === w.modelData ? 0.35 : 1
                                         MouseArea {
                                             id: wArea
                                             anchors.fill: parent
                                             hoverEnabled: true
-                                            onClicked: root.goWindow(w.ipc.address)
+                                            preventStealing: true
+                                            property point start
+                                            property bool dragged: false
+                                            onPressed: m => { start = Qt.point(m.x, m.y); dragged = false }
+                                            onPositionChanged: m => {
+                                                if (!pressed) return
+                                                if (!dragged && Math.abs(m.x - start.x) + Math.abs(m.y - start.y) > 6) {
+                                                    dragged = true
+                                                    win.dragW = w.width; win.dragH = w.height
+                                                    win.dragOffset = Qt.point(m.x, m.y)
+                                                    win.dragWin = w.modelData
+                                                }
+                                                if (dragged) {
+                                                    const p = mapToItem(null, m.x, m.y)
+                                                    win.dragPos = p
+                                                    win.dropId = win.cardAt(p.x, p.y)
+                                                }
+                                            }
+                                            onReleased: m => {
+                                                if (dragged) {
+                                                    const target = win.dropId
+                                                    if (target > 0 && target !== card.wsId) root.moveWindow(w.ipc.address, target)
+                                                    win.dragWin = null; win.dropId = -1; dragged = false
+                                                } else {
+                                                    root.goWindow(w.ipc.address)
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -191,9 +241,28 @@ ShellRoot {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "click a window or desktop  ·  1-0 jump  ·  Esc close"
+                    text: "click a window or desktop  ·  drag a window to move it  ·  1-0 jump  ·  Esc close"
                     color: root.surface1
                     font { family: "JetBrainsMono Nerd Font"; pixelSize: 12 }
+                }
+            }
+
+            Rectangle {
+                visible: win.dragWin !== null
+                z: 100
+                x: win.dragPos.x - win.dragOffset.x
+                y: win.dragPos.y - win.dragOffset.y
+                width: win.dragW; height: win.dragH
+                radius: 6
+                color: root.surface0
+                border.width: 2
+                border.color: root.blue
+                clip: true
+                ScreencopyView {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    captureSource: win.dragWin ? win.dragWin.wayland : null
+                    live: true
                 }
             }
         }
