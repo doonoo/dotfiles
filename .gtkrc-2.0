@@ -1,0 +1,69 @@
+# GTK2 theme: Catppuccin Mocha (purple/blue accents) for old GTK2 apps like Strait Bible
+gtk-theme-name="Default"
+gtk-icon-theme-name="Papirus-Dark"
+gtk-font-name="JetBrainsMono Nerd Font 10"
+gtk-cursor-theme-name="catppuccin-mocha-mauve-cursors"
+gtk-cursor-theme-size=24
+
+style "mocha" {
+  bg[NORMAL]      = "#1e1e2e"   # window background (base)
+  bg[ACTIVE]      = "#313244"   # pressed / inactive tabs (surface0)
+  bg[PRELIGHT]    = "#45475a"   # hover (surface1)
+  bg[SELECTED]    = "#cba6f7"   # selection (mauve)
+  bg[INSENSITIVE] = "#181825"
+
+  fg[NORMAL]      = "#cdd6f4"   # text
+  fg[ACTIVE]      = "#cdd6f4"
+  fg[PRELIGHT]    = "#cdd6f4"
+  fg[SELECTED]    = "#1e1e2e"
+  fg[INSENSITIVE] = "#6c7086"
+
+  base[NORMAL]      = "#181825" # entry / list background (mantle)
+  base[ACTIVE]      = "#45475a"
+  base[PRELIGHT]    = "#313244"
+  base[SELECTED]    = "#89b4fa" # selected row (blue)
+  base[INSENSITIVE] = "#1e1e2e"
+
+  text[NORMAL]      = "#cdd6f4"
+  text[ACTIVE]      = "#cdd6f4"
+  text[PRELIGHT]    = "#cdd6f4"
+  text[SELECTED]    = "#1e1e2e"
+  text[INSENSITIVE] = "#6c7086"
+
+  xthickness = 1
+  ythickness = 1
+  GtkWidget::focus-line-width = 0
+  GtkRange::trough-border = 0
+  GtkScrollbar::has-backward-stepper = 0
+  GtkScrollbar::has-forward-stepper = 0
+  GtkEntry::inner-border = { 4, 4, 3, 3 }
+}
+
+style "mocha-button" = "mocha" {
+  bg[NORMAL]   = "#313244"
+  bg[PRELIGHT] = "#45475a"
+  bg[ACTIVE]   = "#585b70"
+}
+
+style "mocha-menu" = "mocha" {
+  bg[NORMAL]   = "#181825"
+  bg[PRELIGHT] = "#cba6f7"
+  fg[PRELIGHT] = "#1e1e2e"
+}
+
+style "mocha-scroll" = "mocha" {
+  bg[NORMAL]   = "#45475a"
+  bg[PRELIGHT] = "#b4befe"
+  bg[ACTIVE]   = "#181825"
+}
+
+class "GtkWidget"       style "mocha"
+class "GtkButton"       style "mocha-button"
+class "GtkComboBox"     style "mocha-button"
+class "GtkToolButton"   style "mocha-button"
+class "GtkScrollbar"    style "mocha-scroll"
+class "GtkScale"        style "mocha-scroll"
+class "GtkMenuBar"      style "mocha-menu"
+class "GtkMenu"         style "mocha-menu"
+widget_class "*MenuItem*" style "mocha-menu"
+widget_class "*<GtkComboBox>*<GtkButton>" style "mocha-button"
