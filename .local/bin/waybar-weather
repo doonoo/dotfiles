@@ -24,10 +24,10 @@ def fetch():
     now = d["current_condition"][0]
     area = d["nearest_area"][0]["areaName"][0]["value"]
     desc = now["weatherDesc"][0]["value"]
-    days = [f'{day["date"]}: {day["mintempC"]}° – {day["maxtempC"]}°' for day in d["weather"][:3]]
+    days = [f'{day["date"]}: {day["mintempF"]}–{day["maxtempF"]}°F  ({day["mintempC"]}–{day["maxtempC"]}°C)' for day in d["weather"][:3]]
     return {
-        "text": f'{icon(now["weatherCode"])} {now["temp_C"]}°',
-        "tooltip": f'{area}: {desc}, feels like {now["FeelsLikeC"]}°\nHumidity {now["humidity"]}%  ·  Wind {now["windspeedKmph"]} km/h\n\n' + "\n".join(days),
+        "text": f'{icon(now["weatherCode"])} {now["temp_F"]}°F · {now["temp_C"]}°C',
+        "tooltip": f'{area}: {desc}, feels like {now["FeelsLikeF"]}°F ({now["FeelsLikeC"]}°C)\nHumidity {now["humidity"]}%  ·  Wind {now["windspeedMiles"]} mph ({now["windspeedKmph"]} km/h)\n\n' + "\n".join(days),
     }
 
 out = None
