@@ -41,7 +41,7 @@ window {
   padding: 18px;
 }
 
-mainbox { spacing: 14px; children: [ inputbar, mode-switcher, listview ]; }
+mainbox { spacing: 14px; children: [ inputbar, mode-switcher, message, listview ]; }
 
 inputbar {
   spacing: 10px;
@@ -89,5 +89,5 @@ element-icon { size: 28px; cursor: inherit; }
 element-text { vertical-align: 0.5; cursor: inherit; text-color: inherit; }
 element selected.normal element-text { text-color: @mauve; }
 
-message { padding: 10px; border-radius: 10px; background-color: @surface0; }
+message { padding: 10px 14px; border-radius: 10px; background-color: @surface0; }
 textbox { text-color: @text; }

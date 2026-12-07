@@ -62,8 +62,8 @@ ShellRoot {
             WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             readonly property var ids: root.idsFor(modelData.name)
-            readonly property int activeId: Hyprland.focusedMonitor && Hyprland.focusedMonitor.activeWorkspace
-                ? Hyprland.focusedMonitor.activeWorkspace.id : -1
+            readonly property var hmon: Hyprland.monitorFor(modelData)
+            readonly property int activeId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
             // Card size: fit all of this screen's desktops in a row (or two rows if many)
             readonly property int perRow: Math.min(ids.length, 5)
             readonly property real cardW: Math.min(360, (width - 80 - (perRow - 1) * 24) / perRow)
