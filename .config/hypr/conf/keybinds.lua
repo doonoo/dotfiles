@@ -71,17 +71,27 @@ bind(mod .. " + CTRL + up",    d.window.resize({ x = 0, y = -step, relative = tr
 bind(mod .. " + CTRL + down",  d.window.resize({ x = 0, y =  step, relative = true }), "Resize taller",   { repeating = true })
 
 -- Workspaces
-for i = 1, 10 do
-    local key = i % 10
-    bind(mod .. " + " .. key,         d.focus({ workspace = i }),       "Go to workspace " .. i)
-    bind(mod .. " + SHIFT + " .. key, d.window.move({ workspace = i }), "Move window to workspace " .. i)
+-- Each screen has its own desktops 1-5. Behind the scenes the left screen
+-- uses workspaces 1-5 and the right screen 6-10 (see hyprland.lua).
+local function on_this_screen(n)
+    local m = hl.get_active_monitor()
+    if m and m.name == "HDMI-A-3" then return n + 5 end
+    return n
+end
+for i = 1, 5 do
+    bind(mod .. " + " .. i,
+        function() hl.dispatch(d.focus({ workspace = on_this_screen(i) })) end,
+        "Go to desktop " .. i .. " (this screen)")
+    bind(mod .. " + SHIFT + " .. i,
+        function() hl.dispatch(d.window.move({ workspace = on_this_screen(i) })) end,
+        "Move window to desktop " .. i .. " (this screen)")
 end
 bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "Toggle scratchpad")
 bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
-bind(mod .. " + mouse_down",   d.focus({ workspace = "e+1" }), "Next workspace")
-bind(mod .. " + mouse_up",     d.focus({ workspace = "e-1" }), "Previous workspace")
-bind(mod .. " + CTRL + ALT + right", d.focus({ workspace = "e+1" }), "Next workspace")
-bind(mod .. " + CTRL + ALT + left",  d.focus({ workspace = "e-1" }), "Previous workspace")
+bind(mod .. " + mouse_down",   d.focus({ workspace = "m+1" }), "Next desktop (this screen)")
+bind(mod .. " + mouse_up",     d.focus({ workspace = "m-1" }), "Previous desktop (this screen)")
+bind(mod .. " + CTRL + ALT + right", d.focus({ workspace = "m+1" }), "Next desktop (this screen)")
+bind(mod .. " + CTRL + ALT + left",  d.focus({ workspace = "m-1" }), "Previous desktop (this screen)")
 
 -- Mouse
 hl.bind(mod .. " + mouse:272", d.window.drag(),   { mouse = true })
