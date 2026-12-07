@@ -44,3 +44,4 @@ hl.window_rule({ match = { class = "^(floating-term)$" }, float = true, center =
 -- Workspace overview (Quickshell): blur behind it and fade in/out
 hl.layer_rule({ match = { namespace = "overview" }, blur = true, ignore_alpha = 0.3, animation = "fade" })
 hl.window_rule({ match = { class = "^(local\\.hypr\\.settings)$" }, size = "620 720" })
+hl.layer_rule({ match = { namespace = "wallpicker" }, blur = true, ignore_alpha = 0.3, animation = "fade" })

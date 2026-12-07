@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wallpaper [pick|random|next|prev|restore|pause|resume|status|<file>]
-#   pick      – visual grid picker with thumbnails (rofi)
+#   pick      – visual grid picker; animated wallpapers play a live preview (Quickshell)
 #   random    – random wallpaper
 #   next/prev – step through the folder alphabetically
 #   pause/resume – pause an animated (video) wallpaper, e.g. for game mode
@@ -66,6 +66,21 @@ thumbs() {  # build/refresh small previews so the picker opens fast
   done < <(list)
 }
 
+PREVIEWS="$HOME/.cache/wallpaper-previews"
+previews() {  # 5-second 480p clips that the picker plays as live previews
+  exec 8>"${XDG_RUNTIME_DIR:-/tmp}/wallpaper-previews.lock"; flock -n 8 || return 0
+  mkdir -p "$PREVIEWS"
+  while read -r f; do
+    is_video "$f" || continue
+    o="$PREVIEWS/$(basename "${f%.*}").mp4"
+    [[ -f "$o" && "$o" -nt "$f" ]] && continue
+    ffmpeg -loglevel error -y -ss 1 -t 5 -i "$f" -vf "scale=480:-2,fps=24" -an -c:v libx264 -preset veryfast \
+           -crf 30 -pix_fmt yuv420p -movflags +faststart "$o" 2>/dev/null \
+      || ffmpeg -loglevel error -y -t 5 -i "$f" -vf "scale=480:-2,fps=24" -an -c:v libx264 -preset veryfast \
+           -crf 30 -pix_fmt yuv420p "$o"
+  done < <(list)
+}
+
 step() {  # step +1 | -1
   mapfile -t all < <(list); cur=$(current); n=${#all[@]}
   for i in "${!all[@]}"; do [[ "${all[$i]}" == "$cur" ]] && break; done
@@ -74,6 +89,15 @@ step() {  # step +1 | -1
 
 case "${1:-pick}" in
   pick)
+    thumbs
+    (previews &)                      # new videos get their preview clips in the background
+    if command -v qs >/dev/null; then
+      qs -c wallpicker ipc call picker open 2>/dev/null && exit 0
+      qs -c wallpicker -d >/dev/null 2>&1; sleep 0.8
+      qs -c wallpicker ipc call picker open 2>/dev/null && exit 0
+    fi
+    "$0" pick-rofi ;;
+  pick-rofi)   # old picker (still pictures only), used if Quickshell isn't available
     thumbs
     choice=$(list | while read -r f; do
                name=$(basename "${f%.*}")
