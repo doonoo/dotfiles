@@ -4,9 +4,11 @@ state="${XDG_RUNTIME_DIR:-/tmp}/hypr-gamemode"
 if [ -f "$state" ]; then
   rm -f "$state"
   hyprctl reload >/dev/null          # put the normal look back
+  wallpaper resume
   notify-send -a "Game mode" "Game mode off" "Effects are back"
 else
   touch "$state"
+  wallpaper pause                    # pause an animated wallpaper
   hyprctl eval 'hl.config({ animations = { enabled = false },
     decoration = { blur = { enabled = false }, shadow = { enabled = false }, rounding = 0, inactive_opacity = 1.0 },
     general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })' >/dev/null

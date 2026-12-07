@@ -1,9 +1,32 @@
 #!/usr/bin/env bash
-# sddm-wallpaper [file]  — copy a wallpaper to the login screen (default: current desktop wallpaper)
+# sddm-wallpaper [file]  — use a wallpaper on the login screen (default: current desktop wallpaper)
+# Works with pictures and videos (videos play muted and looping on the login screen).
 set -e
 WALL=$(readlink -f "${1:-$HOME/.cache/current_wallpaper}")
-T=/usr/share/sddm/themes/catppuccin-mocha-mauve
-sudo install -m644 "$WALL" "$T/backgrounds/wallpaper.png"
-sudo sed -i 's|^Background=.*|Background="backgrounds/wallpaper.png"|' "$T/theme.conf.user"
-sudo rm -f "$T/backgrounds/astronaut.png"
+T=/usr/share/sddm/themes/catppuccin-mocha-mauve-live
+[ -d "$T" ] || T=/usr/share/sddm/themes/catppuccin-mocha-mauve
+CONF="$T/theme.conf.user"
+ext="${WALL##*.}"; ext="${ext,,}"
+sudo rm -f "$T"/backgrounds/wallpaper.* "$T"/backgrounds/wallpaper-still.* "$T/backgrounds/astronaut.png"
+if [[ "$ext" =~ ^(mp4|webm|mkv|mov)$ ]]; then
+  tmp=$(mktemp --suffix=.jpg)
+  ffmpeg -loglevel error -y -ss 1 -i "$WALL" -frames:v 1 -q:v 2 "$tmp"
+  sudo install -m644 "$WALL" "$T/backgrounds/wallpaper.$ext"
+  sudo install -m644 "$tmp" "$T/backgrounds/wallpaper-still.jpg"; rm -f "$tmp"
+  bg="backgrounds/wallpaper.$ext"; still="backgrounds/wallpaper-still.jpg"
+elif [[ "$ext" == gif ]]; then
+  # The login screen plays videos, not GIFs: convert it to a looping video
+  tmp=$(mktemp --suffix=.mp4); still=$(mktemp --suffix=.jpg)
+  ffmpeg -loglevel error -y -i "$WALL" -movflags +faststart -pix_fmt yuv420p \
+         -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 22 "$tmp"
+  ffmpeg -loglevel error -y -i "$WALL" -frames:v 1 -q:v 2 "$still"
+  sudo install -m644 "$tmp" "$T/backgrounds/wallpaper.mp4"
+  sudo install -m644 "$still" "$T/backgrounds/wallpaper-still.jpg"; rm -f "$tmp" "$still"
+  bg="backgrounds/wallpaper.mp4"; still="backgrounds/wallpaper-still.jpg"
+else
+  sudo install -m644 "$WALL" "$T/backgrounds/wallpaper.$ext"
+  bg="backgrounds/wallpaper.$ext"; still=""
+fi
+sudo sed -i -e '/^Background=/d' -e '/^BackgroundStill=/d' "$CONF"
+printf 'Background="%s"\nBackgroundStill="%s"\n' "$bg" "$still" | sudo tee -a "$CONF" >/dev/null
 echo "Login screen wallpaper set to: $(basename "$WALL")"
