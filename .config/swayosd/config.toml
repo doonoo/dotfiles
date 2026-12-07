@@ -1,0 +1,3 @@
+[server]
+# Let the volume go past 100% (up to 150%) when scrolling
+max_volume = 150
