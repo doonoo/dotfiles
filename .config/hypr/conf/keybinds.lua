@@ -99,11 +99,18 @@ bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "To
 bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
 -- ── Mouse wheel ─────────────────────────────────────────
 -- Step through this screen's 5 desktops (wraps around, empty ones included)
-local function step_desktop(delta)
-    local ws = hl.get_active_workspace()
-    local base = on_this_screen(1) - 1
-    local cur = (ws and ws.id >= 1 and ws.id <= 10) and (ws.id - base) or 1
+-- (monitor: which screen; default = the focused one)
+local function step_desktop(delta, mon)
+    mon = mon or hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    local base = (mon and mon.name == "HDMI-A-3") and 5 or 0
+    local cur = (ws and ws.id > base and ws.id <= base + 5) and (ws.id - base) or 1
     return base + ((cur - 1 + delta) % 5) + 1
+end
+-- Used by scrolling on the bar's desktop dots: steps the screen under the mouse.
+--   hyprctl eval 'scroll_desktops(1)'
+function scroll_desktops(delta)
+    hl.dispatch(d.focus({ workspace = step_desktop(delta, hl.get_monitor_at_cursor()) }))
 end
 local function zoom(delta)
     local z = tonumber((hl.get_config("cursor.zoom_factor"))) or 1

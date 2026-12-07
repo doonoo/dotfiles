@@ -15,18 +15,35 @@ def icon(code):
     if c in (179, 182, 185, 227, 230, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377):
         return ICONS["snow"]
     return ICONS["rain"]
-try:
+import os, time
+CACHE = os.path.expanduser("~/.cache/waybar-weather.json")
+
+def fetch():
     req = urllib.request.Request("https://wttr.in/?format=j1", headers={"User-Agent": "curl/8"})
-    d = json.load(urllib.request.urlopen(req, timeout=10))
+    d = json.load(urllib.request.urlopen(req, timeout=20))
     now = d["current_condition"][0]
     area = d["nearest_area"][0]["areaName"][0]["value"]
     desc = now["weatherDesc"][0]["value"]
-    days = []
-    for day in d["weather"][:3]:
-        days.append(f'{day["date"]}: {day["mintempC"]}° – {day["maxtempC"]}°')
-    print(json.dumps({
+    days = [f'{day["date"]}: {day["mintempC"]}° – {day["maxtempC"]}°' for day in d["weather"][:3]]
+    return {
         "text": f'{icon(now["weatherCode"])} {now["temp_C"]}°',
         "tooltip": f'{area}: {desc}, feels like {now["FeelsLikeC"]}°\nHumidity {now["humidity"]}%  ·  Wind {now["windspeedKmph"]} km/h\n\n' + "\n".join(days),
-    }))
-except Exception:
-    print(json.dumps({"text": "", "tooltip": "Weather unavailable"}))
+    }
+
+out = None
+for attempt in range(3):              # the site is sometimes slow: retry before giving up
+    try:
+        out = fetch()
+        with open(CACHE, "w") as f:
+            json.dump(out, f)
+        break
+    except Exception:
+        time.sleep(5)
+if out is None:                       # still nothing: show the last good report
+    try:
+        with open(CACHE) as f:
+            out = json.load(f)
+        out["tooltip"] += "\n\n(last update failed, showing earlier report)"
+    except Exception:
+        out = {"text": "", "tooltip": "Weather unavailable"}
+print(json.dumps(out))

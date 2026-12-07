@@ -24,7 +24,6 @@
     "custom/updates",
     "group/hardware",
     "hyprland/language",
-    "custom/brightness",
     "pulseaudio",
     "bluetooth",
     "network",
@@ -65,8 +64,8 @@
         10
       ]
     },
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-scroll-up": "hyprctl eval 'scroll_desktops(-1)'",
+    "on-scroll-down": "hyprctl eval 'scroll_desktops(1)'"
   },
   "hyprland/window": {
     "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next({ prev = true }))'",
@@ -240,16 +239,6 @@
   "custom/trayarrow": {
     "format": "󰅁",
     "tooltip-format": "Tray icons (hover to show)"
-  },
-  "custom/brightness": {
-    "exec": "brightness status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 11,
-    "on-scroll-up": "brightness up",
-    "on-scroll-down": "brightness down",
-    "on-click": "brightness set 100",
-    "on-click-right": "brightness set 40"
   },
   "custom/weather": {
     "exec": "waybar-weather",
