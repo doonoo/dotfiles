@@ -37,11 +37,11 @@ tooltip label { color: @text; padding: 4px; }
 
 /* every module is a pill */
 #custom-launcher, #custom-claude, #workspaces, #window, #clock, #mpris, #hardware,
-#pulseaudio, #bluetooth, #network, #tray, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power {
+#pulseaudio, #bluetooth, #network, #tray, #custom-trayarrow, #language, #custom-weather, #custom-updates, #custom-gamemode, #idle_inhibitor, #custom-settings, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power {
   background: alpha(@base, 0.85);
   border: 1px solid alpha(@surface1, 0.6);
   border-radius: 14px;
-  padding: 0 14px;
+  padding: 0 12px;
   margin: 0;
 }
 
@@ -99,3 +99,19 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 
 #custom-recording { color: @overlay1; padding: 0 10px; margin-left: 6px; }
 #custom-recording.recording { background: #e64553; color: @crust; border-radius: 14px; padding: 0 14px; font-weight: bold; }
+
+/* Helpers: weather, updates, game mode, keep awake, settings */
+#custom-weather { color: @sapphire; }
+#custom-updates { color: @blue; }
+#custom-updates:hover, #custom-settings:hover, #idle_inhibitor:hover { background: @surface0; }
+#custom-gamemode { background: @mauve; color: @crust; font-weight: bold; }
+#idle_inhibitor { color: @overlay1; }
+#idle_inhibitor.activated { color: @mauve; }
+#custom-settings { color: @lavender; }
+#language { color: @lavender; }
+#language:hover { background: @surface0; }
+
+/* icon-only pills: tighter so the bar has room */
+#idle_inhibitor, #custom-settings, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power, #bluetooth { padding: 0 11px; }
+#custom-trayarrow { color: @overlay0; padding: 0 10px; }
+#traydrawer #tray { margin-left: 5px; }

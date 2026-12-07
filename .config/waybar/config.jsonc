@@ -6,24 +6,30 @@
   "margin-top": 8,
   "margin-left": 12,
   "margin-right": 12,
-  "spacing": 6,
+  "spacing": 5,
   "modules-left": [
     "custom/launcher",
     "custom/claude",
     "hyprland/workspaces",
-    "hyprland/window"
+    "hyprland/window",
+    "mpris",
+    "custom/weather"
   ],
   "modules-center": [
     "clock",
     "custom/recording"
   ],
   "modules-right": [
-    "mpris",
+    "custom/gamemode",
+    "custom/updates",
     "group/hardware",
+    "hyprland/language",
     "pulseaudio",
     "bluetooth",
     "network",
-    "tray",
+    "group/traydrawer",
+    "idle_inhibitor",
+    "custom/settings",
     "custom/keybinds",
     "custom/wallpaper",
     "custom/notification",
@@ -63,7 +69,7 @@
   },
   "hyprland/window": {
     "format": "{title}",
-    "max-length": 45,
+    "max-length": 30,
     "separate-outputs": true,
     "rewrite": {
       "": "  Desktop"
@@ -211,6 +217,52 @@
     "on-scroll-up": "wallpaper prev",
     "on-scroll-down": "wallpaper next",
     "on-click-middle": "kitty --class floating-term -o initial_window_width=700 -o initial_window_height=220 sh -c 'sddm-wallpaper; sleep 2'"
+  },
+  "hyprland/language": {
+    "format": "󰌌 {short} {variant}",
+    "on-click": "hyprctl switchxkblayout all next",
+    "tooltip-format": "Keyboard: {long}\nClick, ALT + SHIFT or SUPER + K to switch"
+  },
+  "group/traydrawer": {
+    "orientation": "horizontal",
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "click-to-reveal": false },
+    "modules": ["custom/trayarrow", "tray"]
+  },
+  "custom/trayarrow": {
+    "format": "󰅁",
+    "tooltip-format": "Tray icons (hover to show)"
+  },
+  "custom/weather": {
+    "exec": "waybar-weather",
+    "return-type": "json",
+    "interval": 1800,
+    "on-click": "xdg-open https://wttr.in"
+  },
+  "custom/updates": {
+    "exec": "waybar-updates",
+    "return-type": "json",
+    "interval": 3600,
+    "signal": 10,
+    "on-click": "kitty --title 'System update' update-system",
+    "on-click-right": "pkill -RTMIN+10 waybar"
+  },
+  "custom/gamemode": {
+    "exec": "[ -f \"$XDG_RUNTIME_DIR/hypr-gamemode\" ] && echo '󰺵 Game mode' || echo ''",
+    "interval": "once",
+    "signal": 9,
+    "tooltip-format": "Game mode is on: effects off for more FPS\nClick or SUPER + G to turn off",
+    "on-click": "gamemode"
+  },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
+    "tooltip-format-activated": "Keep awake: ON\nScreen won't lock or turn off. Click to turn off.",
+    "tooltip-format-deactivated": "Keep awake: off\nClick to stop the screen locking or turning off."
+  },
+  "custom/settings": {
+    "format": "󰒓",
+    "tooltip-format": "Settings (SUPER + I)",
+    "on-click": "hypr-settings"
   },
   "custom/keybinds": {
     "format": "",

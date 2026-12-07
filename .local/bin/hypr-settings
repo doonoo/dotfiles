@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Hyprland settings app (GTK4 + libadwaita).
+
+Changes apply live and are saved to ~/.config/hypr/settings.json, which is turned into
+~/.config/hypr/conf/settings.lua (loaded last by hyprland.lua). Your other config files are
+never touched; delete those two files to go back to the defaults in look.lua.
+"""
+import json, os, subprocess, sys
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk
+
+HOME = os.path.expanduser("~")
+JSON = os.path.join(HOME, ".config/hypr/settings.json")
+LUA = os.path.join(HOME, ".config/hypr/conf/settings.lua")
+
+# key: (default, kind, min, max, step)  — defaults match look.lua / hyprland.lua
+SPEC = {
+    "gaps_in":          (5,    "int",   0, 30, 1),
+    "gaps_out":         (12,   "int",   0, 60, 1),
+    "border_size":      (2,    "int",   0, 8, 1),
+    "rounding":         (12,   "int",   0, 30, 1),
+    "inactive_opacity": (0.92, "float", 0.5, 1.0, 0.01),
+    "blur":             (True, "bool"),
+    "blur_size":        (8,    "int",   1, 20, 1),
+    "blur_passes":      (3,    "int",   1, 6, 1),
+    "shadow":           (True, "bool"),
+    "animations":       (True, "bool"),
+    "sensitivity":      (0.0,  "float", -1.0, 1.0, 0.05),
+    "follow_mouse":     (True, "bool"),
+    "kb_layout":        ("us", "str"),
+}
+DEFAULTS = {k: v[0] for k, v in SPEC.items()}
+
+
+def load():
+    s = dict(DEFAULTS)
+    try:
+        with open(JSON) as f:
+            s.update({k: v for k, v in json.load(f).items() if k in SPEC})
+    except (OSError, ValueError):
+        pass
+    return s
+
+
+def lua_table(s):
+    # "us,us(intl)" -> kb_layout "us,us", kb_variant ",intl"
+    raw = "".join(ch for ch in s["kb_layout"] if ch.isalnum() or ch in ",_-()") or "us"
+    lays, vars_ = [], []
+    for part in raw.split(","):
+        name, _, var = part.partition("(")
+        lays.append(name or "us"); vars_.append(var.rstrip(")"))
+    lay, var = ",".join(lays), ",".join(vars_)
+    t = f"""{{
+    general = {{ gaps_in = {s['gaps_in']}, gaps_out = {s['gaps_out']}, border_size = {s['border_size']} }},
+    decoration = {{
+        rounding = {s['rounding']},
+        inactive_opacity = {s['inactive_opacity']:.2f},
+        blur = {{ enabled = {str(s['blur']).lower()}, size = {s['blur_size']}, passes = {s['blur_passes']} }},
+        shadow = {{ enabled = {str(s['shadow']).lower()} }},
+    }},
+    animations = {{ enabled = {str(s['animations']).lower()} }},
+    input = {{
+        sensitivity = {s['sensitivity']:.2f},
+        follow_mouse = {1 if s['follow_mouse'] else 0},
+        kb_layout = "{lay}",
+        kb_variant = "{var}",
+        kb_options = "{'grp:alt_shift_toggle' if ',' in lay else ''}",
+    }},
+}}"""
+    return t
+
+
+def save_and_apply(s):
+    os.makedirs(os.path.dirname(JSON), exist_ok=True)
+    with open(JSON, "w") as f:
+        json.dump(s, f, indent=2)
+    with open(LUA, "w") as f:
+        f.write("-- Written by the Settings app (SUPER + I). Edit there, not here.\n")
+        f.write("hl.config(" + lua_table(s) + ")\n")
+    subprocess.run(["hyprctl", "eval", "hl.config(" + lua_table(s) + ")"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def launch(*cmd):
+    subprocess.Popen(list(cmd), start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class Win(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Settings", default_width=620, default_height=720)
+        self.s = load()
+        self.rows = {}
+        self.pending = None
+
+        stack = Adw.ViewStack()
+        header = Adw.HeaderBar()
+        switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        header.set_title_widget(switcher)
+        reset = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text="Reset look & input to defaults")
+        reset.connect("clicked", self.on_reset)
+        header.pack_start(reset)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(header)
+        box.append(stack)
+        stack.set_vexpand(True)
+        self.set_content(box)
+
+        # ── Look ──
+        look = Adw.PreferencesPage()
+        g = self.group(look, "Windows", "Space and borders around windows")
+        self.spin(g, "gaps_in", "Gap between windows")
+        self.spin(g, "gaps_out", "Gap at screen edges")
+        self.spin(g, "border_size", "Border thickness")
+        self.spin(g, "rounding", "Corner roundness")
+        self.spin(g, "inactive_opacity", "Unfocused window opacity", "1.00 = solid", digits=2)
+        g = self.group(look, "Effects", "Turn these off for more speed (or use game mode)")
+        self.switch(g, "blur", "Blur", "Frosted glass behind see-through windows and the bar")
+        self.spin(g, "blur_size", "Blur strength")
+        self.spin(g, "blur_passes", "Blur quality", "Higher looks smoother, costs more GPU")
+        self.switch(g, "shadow", "Shadows")
+        self.switch(g, "animations", "Animations")
+        stack.add_titled_with_icon(look, "look", "Look", "applications-graphics-symbolic")
+
+        # ── Input ──
+        inp = Adw.PreferencesPage()
+        g = self.group(inp, "Mouse")
+        self.spin(g, "sensitivity", "Mouse speed", "-1 slow  ·  0 normal  ·  1 fast", digits=2)
+        self.switch(g, "follow_mouse", "Focus follows mouse", "Windows get focus when the mouse moves over them")
+        g = self.group(inp, "Keyboard")
+        row = Adw.EntryRow(title="Keyboard layouts, e.g. us,us(intl) or us,es", show_apply_button=True)
+        row.set_text(self.s["kb_layout"])
+        row.connect("apply", lambda r: self.set("kb_layout", r.get_text().strip() or "us"))
+        g.add(row)
+        self.rows["kb_layout"] = row
+        hint = Adw.ActionRow(title="Switch layout", subtitle="ALT + SHIFT or SUPER + K, or click the layout in the bar")
+        g.add(hint)
+        stack.add_titled_with_icon(inp, "input", "Input", "input-mouse-symbolic")
+
+        # ── System ──
+        sysp = Adw.PreferencesPage()
+        g = self.group(sysp, "Hardware")
+        self.button(g, "Displays", "Arrange screens, resolution, refresh rate", "video-display-symbolic", "nwg-displays")
+        self.button(g, "Sound", "Speakers, microphone, per-app volume", "audio-speakers-symbolic", "pavucontrol")
+        self.button(g, "Bluetooth", "Pair headphones and other devices", "bluetooth-symbolic", "blueman-manager")
+        self.button(g, "Network", "Wi-Fi, Ethernet and VPN connections", "network-wireless-symbolic", "nm-connection-editor")
+        g = self.group(sysp, "Personalize")
+        self.button(g, "Wallpaper", "Pick a wallpaper", "preferences-desktop-wallpaper-symbolic", "wallpaper", "pick")
+        self.button(g, "App theme, icons and cursor", "GTK theme, icon theme, cursor, fonts", "preferences-desktop-appearance-symbolic", "nwg-look")
+        self.button(g, "Night light", "Warmer colors in the evening (on/off)", "night-light-symbolic", "nightlight")
+        g = self.group(sysp, "Other")
+        self.button(g, "Keyboard shortcuts", "Searchable list of every shortcut", "input-keyboard-symbolic", "keybinds")
+        self.button(g, "Game mode", "Effects off for more FPS (on/off, SUPER + G)", "applications-games-symbolic", "gamemode")
+        self.button(g, "Update system", "Install updates for all apps", "software-update-available-symbolic",
+                    "kitty", "--title", "System update", "update-system")
+        stack.add_titled_with_icon(sysp, "system", "System", "emblem-system-symbolic")
+
+    # helpers
+    def group(self, page, title, desc=None):
+        g = Adw.PreferencesGroup(title=title, description=desc)
+        page.add(g)
+        return g
+
+    def spin(self, g, key, title, subtitle=None, digits=0):
+        _, kind, lo, hi, step = SPEC[key]
+        row = Adw.SpinRow.new_with_range(lo, hi, step)
+        row.set_title(title)
+        if subtitle:
+            row.set_subtitle(subtitle)
+        row.set_digits(digits)
+        row.set_value(self.s[key])
+        row.connect("notify::value", lambda r, _p: self.set(key, round(r.get_value(), 2) if kind == "float" else int(r.get_value())))
+        g.add(row)
+        self.rows[key] = row
+
+    def switch(self, g, key, title, subtitle=None):
+        row = Adw.SwitchRow(title=title)
+        if subtitle:
+            row.set_subtitle(subtitle)
+        row.set_active(self.s[key])
+        row.connect("notify::active", lambda r, _p: self.set(key, r.get_active()))
+        g.add(row)
+        self.rows[key] = row
+
+    def button(self, g, title, subtitle, icon, *cmd):
+        row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+        row.add_prefix(Gtk.Image(icon_name=icon))
+        row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        row.connect("activated", lambda _r: launch(*cmd))
+        g.add(row)
+
+    def set(self, key, value):
+        if self.s.get(key) == value:
+            return
+        self.s[key] = value
+        if self.pending:                      # apply at most every 150 ms while dragging
+            GLib.source_remove(self.pending)
+        self.pending = GLib.timeout_add(150, self.flush)
+
+    def flush(self):
+        self.pending = None
+        save_and_apply(self.s)
+        return False
+
+    def on_reset(self, _b):
+        self.s = dict(DEFAULTS)
+        for key, row in self.rows.items():
+            if isinstance(row, Adw.SpinRow):
+                row.set_value(self.s[key])
+            elif isinstance(row, Adw.SwitchRow):
+                row.set_active(self.s[key])
+            else:
+                row.set_text(self.s[key])
+        save_and_apply(self.s)
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="local.hypr.settings")
+        self.connect("activate", lambda a: (a.get_active_window() or Win(a)).present())
+
+
+if __name__ == "__main__":
+    Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+    sys.exit(App().run(sys.argv))

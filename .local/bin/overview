@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Toggle the workspace overview (Quickshell). Starts it if it isn't running.
+if ! qs -c overview ipc call overview toggle 2>/dev/null; then
+  qs -c overview -d >/dev/null 2>&1
+  sleep 0.6
+  qs -c overview ipc call overview toggle
+fi

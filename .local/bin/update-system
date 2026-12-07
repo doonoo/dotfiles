@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Opened by clicking the updates counter in the bar.
+paru -Syu
+pkill -RTMIN+10 waybar 2>/dev/null
+read -rp "Done. Press Enter to close."

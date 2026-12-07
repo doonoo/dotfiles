@@ -14,7 +14,7 @@ hl.window_rule({
 for _, cls in ipairs({
     "org.pulseaudio.pavucontrol", "blueman-manager", "nm-connection-editor",
     "nwg-look", "nwg-displays", "qt6ct", "qt5ct", "kvantummanager",
-    "org.gnome.Loupe", "imv", "mpv", "com.gabm.satty", "hyprland-run", "xdg-desktop-portal-gtk",
+    "org.gnome.Loupe", "imv", "mpv", "com.gabm.satty", "hyprland-run", "local.hypr.settings", "xdg-desktop-portal-gtk",
 }) do
     hl.window_rule({ match = { class = "^(" .. (cls:gsub("%.", "\\.")) .. ")$" }, float = true, center = true })
 end
@@ -40,3 +40,7 @@ hl.window_rule({ match = { class = "^(btop-float)$" }, float = true, center = tr
 
 -- Small floating terminal (used by bar buttons)
 hl.window_rule({ match = { class = "^(floating-term)$" }, float = true, center = true, size = "700 220" })
+
+-- Workspace overview (Quickshell): blur behind it and fade in/out
+hl.layer_rule({ match = { namespace = "overview" }, blur = true, ignore_alpha = 0.3, animation = "fade" })
+hl.window_rule({ match = { class = "^(local\\.hypr\\.settings)$" }, size = "620 720" })

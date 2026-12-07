@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Select an area of the screen -> the text in it is copied to the clipboard.
+text=$(hyprshot -m region --raw 2>/dev/null | tesseract stdin stdout -l eng 2>/dev/null | sed -e 's/[[:space:]]*$//')
+if [ -n "$text" ]; then
+  printf '%s' "$text" | wl-copy
+  notify-send -a "Text grabber" "Text copied" "$(printf '%s' "$text" | head -c 200)"
+else
+  notify-send -a "Text grabber" "No text found"
+fi

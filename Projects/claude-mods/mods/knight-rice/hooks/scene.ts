@@ -94,16 +94,20 @@ export function buildScene(t: Theme, cols: number, rows: number): Grid {
 
 // ── Pixel knight helmet mascot: '.' empty, H helmet, S shine, D dark, P plume
 const KNIGHT = [
-  '....PPPP....',
-  '...PPPPPP...',
-  '...HHHHHH...',
-  '..HSHHHHHH..',
-  '..HHHHHHHH..',
-  '..DDDDDDDD..',
-  '..HHHHHHHH..',
-  '..HDHDHDHH..',
-  '..HHHHHHHH..',
-  '...HHHHHH...',
+  '...HHHHHHHHHH...',
+  '..HHHHHHHHHHHH..',
+  '..HSHHHHHHHHHH..',
+  '..HSHHHHHHHHHH..',
+  '..DDDDDDDDDDDD..',
+  '..HHHHHDDHHHHH..',
+  '..HHHHHDDHHHHH..',
+  '..HHHHHDDHHHHH..',
+  '..HHHHHHHHHHHH..',
+  '...HHHHHHHHHH...',
+  '.PPPPPPPPPPPPPP.',
+  'PPPPPPPSSPPPPPPP',
+  'PPPPPSSSSSSPPPPP',
+  'PPPPPPPSSPPPPPPP',
 ]
 export type Cell = { ch: string; fg?: string; bg?: string }
 /** Two pixel rows per text row, drawn with half blocks. */

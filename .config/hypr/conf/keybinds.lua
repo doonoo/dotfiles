@@ -31,6 +31,15 @@ bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code:
 bind(mod .. " + D",            d.exec_cmd("claude-desktop"),       "Claude Desktop")
 bind(mod .. " + O",              d.exec_cmd("stably-orca"), "Orca (agents workspace)")
 
+-- Helpers
+bind("ALT + TAB",              d.exec_cmd("rofi -show window"), "Switch window (search open windows)")
+bind(mod .. " + COMMA",        d.exec_cmd("rofi -modi emoji -show emoji"), "Emoji picker")
+bind(mod .. " + EQUAL",        d.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort -calc-command \"echo -n '{result}' | wl-copy\""), "Calculator (Enter copies the result)")
+bind(mod .. " + SHIFT + T",    d.exec_cmd("ocr"),          "Copy text from a screen area (OCR)")
+bind(mod .. " + G",            d.exec_cmd("gamemode"),     "Game mode on/off (effects off, more FPS)")
+bind(mod .. " + I",            d.exec_cmd("hypr-settings"), "Settings")
+bind(mod .. " + K",            d.exec_cmd("hyprctl switchxkblayout all next"), "Switch keyboard layout (US / US International)")
+
 -- Session
 bind(mod .. " + L",            d.exec_cmd("loginctl lock-session"), "Lock screen")
 bind(mod .. " + M",            d.exec_cmd("wlogout -b 5 -T 400 -B 400"), "Power menu")
@@ -58,7 +67,7 @@ bind(mod .. " + SHIFT + F",    d.window.fullscreen({ mode = "maximized",  action
 bind(mod .. " + P",            d.window.pseudo(),                        "Pseudo-tile")
 bind(mod .. " + J",            d.layout("togglesplit"),                  "Toggle split direction")
 bind(mod .. " + T",            d.window.pin(),                           "Pin floating window")
-bind(mod .. " + TAB",          d.window.cycle_next(),                    "Cycle windows")
+bind(mod .. " + TAB",          d.exec_cmd("overview"),                   "Overview: all desktops with live previews")
 
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     bind(mod .. " + " .. dir,             d.focus({ direction = dir }),       "Focus " .. dir)

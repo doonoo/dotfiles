@@ -32,3 +32,7 @@ hl.config({
 })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+-- ── Settings app (SUPER + I) ────────────────────────────
+-- Loaded last so it can override look.lua. Delete conf/settings.lua to undo.
+if io.open(os.getenv("HOME") .. "/.config/hypr/conf/settings.lua") then require("conf.settings") end

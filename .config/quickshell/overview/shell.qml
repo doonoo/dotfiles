@@ -1,0 +1,201 @@
+// Workspace overview · Catppuccin Mocha
+// Toggle: SUPER + TAB  (runs `overview`, which calls: qs -c overview ipc call overview toggle)
+// Click a window to jump to it, click a desktop to go there, Esc / click outside to close,
+// number keys 1-0 jump to that desktop.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import Quickshell.Wayland
+
+ShellRoot {
+    id: root
+    property bool open: false
+
+    // Catppuccin Mocha
+    readonly property color crust: "#11111b"
+    readonly property color base: "#1e1e2e"
+    readonly property color surface0: "#313244"
+    readonly property color surface1: "#45475a"
+    readonly property color text: "#cdd6f4"
+    readonly property color subtext: "#a6adc8"
+    readonly property color mauve: "#cba6f7"
+    readonly property color blue: "#89b4fa"
+
+    // Which desktops belong to which screen (matches hyprland.lua)
+    function idsFor(name) {
+        if (name === "HDMI-A-4") return [1, 2, 3, 4, 5]
+        if (name === "HDMI-A-3") return [6, 7, 8, 9, 10]
+        return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    }
+
+    IpcHandler {
+        target: "overview"
+        function toggle(): void { root.open = !root.open }
+        function close(): void { root.open = false }
+    }
+
+    onOpenChanged: if (open) { Hyprland.refreshWorkspaces(); Hyprland.refreshToplevels() }
+
+    Process { id: proc }
+    function hypr(lua) {
+        proc.command = ["hyprctl", "eval", lua]
+        proc.running = true
+        root.open = false
+    }
+    function goWorkspace(id) { hypr("hl.dispatch(hl.dsp.focus({ workspace = '" + id + "' }))") }
+    function goWindow(addr) { hypr("hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))") }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: win
+            required property var modelData
+            screen: modelData
+            visible: root.open
+            color: "transparent"
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "overview"
+            WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+            readonly property var ids: root.idsFor(modelData.name)
+            readonly property int activeId: Hyprland.focusedMonitor && Hyprland.focusedMonitor.activeWorkspace
+                ? Hyprland.focusedMonitor.activeWorkspace.id : -1
+            // Card size: fit all of this screen's desktops in a row (or two rows if many)
+            readonly property int perRow: Math.min(ids.length, 5)
+            readonly property real cardW: Math.min(360, (width - 80 - (perRow - 1) * 24) / perRow)
+            readonly property real cardH: cardW * modelData.height / modelData.width
+            readonly property real scale: cardW / modelData.width
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0.07, 0.07, 0.11, 0.55)
+                MouseArea { anchors.fill: parent; onClicked: root.open = false }
+            }
+
+            Item {
+                id: keys
+                anchors.fill: parent
+                focus: root.open
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) { root.open = false; event.accepted = true }
+                    else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) root.goWorkspace(event.key - Qt.Key_0)
+                    else if (event.key === Qt.Key_0) root.goWorkspace(10)
+                }
+            }
+
+            Column {
+                anchors.centerIn: parent
+                spacing: 18
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Overview"
+                    color: root.mauve
+                    font { family: "JetBrainsMono Nerd Font"; pixelSize: 22; bold: true }
+                }
+
+                Grid {
+                    columns: win.perRow
+                    spacing: 24
+
+                    Repeater {
+                        model: win.ids
+
+                        Column {
+                            id: card
+                            required property int modelData
+                            readonly property int wsId: modelData
+                            readonly property var windows: Hyprland.toplevels.values.filter(
+                                t => t.workspace && t.workspace.id === card.wsId)
+                            spacing: 6
+
+                            Text {
+                                text: "Desktop " + card.wsId + (card.windows.length ? "  ·  " + card.windows.length : "")
+                                color: card.wsId === win.activeId ? root.mauve : root.subtext
+                                font { family: "JetBrainsMono Nerd Font"; pixelSize: 13; bold: card.wsId === win.activeId }
+                            }
+
+                            Rectangle {
+                                width: win.cardW; height: win.cardH
+                                radius: 12
+                                color: root.base
+                                clip: true
+                                border.width: 2
+                                border.color: card.wsId === win.activeId ? root.mauve
+                                    : bgArea.containsMouse ? root.blue : root.surface1
+
+                                MouseArea {
+                                    id: bgArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: root.goWorkspace(card.wsId)
+                                }
+
+                                Text {
+                                    visible: card.windows.length === 0
+                                    anchors.centerIn: parent
+                                    text: "empty"
+                                    color: root.surface1
+                                    font { family: "JetBrainsMono Nerd Font"; pixelSize: 12 }
+                                }
+
+                                Repeater {
+                                    model: card.windows
+
+                                    Rectangle {
+                                        id: w
+                                        required property var modelData
+                                        readonly property var ipc: modelData.lastIpcObject || ({})
+                                        readonly property var at: ipc.at || [0, 0]
+                                        readonly property var sz: ipc.size || [0, 0]
+                                        x: (at[0] - win.modelData.x) * win.scale
+                                        y: (at[1] - win.modelData.y) * win.scale
+                                        width: Math.max(8, sz[0] * win.scale)
+                                        height: Math.max(8, sz[1] * win.scale)
+                                        z: ipc.floating ? 2 : 1
+                                        radius: 6
+                                        color: root.surface0
+                                        clip: true
+                                        border.width: wArea.containsMouse ? 2 : 1
+                                        border.color: wArea.containsMouse ? root.blue : root.surface1
+
+                                        ScreencopyView {
+                                            anchors.fill: parent
+                                            anchors.margins: 1
+                                            captureSource: w.modelData.wayland
+                                            live: root.open
+                                        }
+                                        Text {
+                                            visible: !w.modelData.wayland
+                                            anchors.centerIn: parent
+                                            text: w.ipc.class || ""
+                                            color: root.text
+                                            font { family: "JetBrainsMono Nerd Font"; pixelSize: 10 }
+                                        }
+                                        MouseArea {
+                                            id: wArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onClicked: root.goWindow(w.ipc.address)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "click a window or desktop  ·  1-0 jump  ·  Esc close"
+                    color: root.surface1
+                    font { family: "JetBrainsMono Nerd Font"; pixelSize: 12 }
+                }
+            }
+        }
+    }
+}
