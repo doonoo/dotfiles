@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Strait Bible
+GenericName=Bible reader
+Comment=Read, compare and study the Bible
+Exec=env QT_QPA_PLATFORMTHEME=qt5ct straitbible
+Icon=io.github.doonoo.StraitBible
+Terminal=false
+Categories=Education;Literature;
+Keywords=Bible;Scripture;Study;Verse;
+StartupNotify=true
+StartupWMClass=straitbible
