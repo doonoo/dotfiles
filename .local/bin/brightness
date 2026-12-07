@@ -6,7 +6,10 @@ STATE="$HOME/.cache/brightness"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/brightness.lock"
 STEP=10
 
-have() { command -v ddcutil >/dev/null && [ -r /dev/i2c-0 ] && [ -w /dev/i2c-0 ]; }
+have() {  # ddcutil installed and at least one I2C bus we may use
+  command -v ddcutil >/dev/null || return 1
+  for b in /dev/i2c-*; do [ -r "$b" ] && [ -w "$b" ] && return 0; done; return 1
+}
 displays() { ddcutil detect --terse 2>/dev/null | awk '/^Display/{print $2}'; }
 read_hw() { ddcutil --display "$(displays | head -1)" getvcp 10 --terse 2>/dev/null | awk '{print $4}'; }
 cur() { [ -s "$STATE" ] && cat "$STATE" || { v=$(read_hw); echo "${v:-50}" | tee "$STATE"; }; }
