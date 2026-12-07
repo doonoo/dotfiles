@@ -11,5 +11,5 @@
   "animations": true,
   "sensitivity": 0.0,
   "follow_mouse": true,
-  "kb_layout": "us,us(intl)"
+  "kb_layout": "us"
 }

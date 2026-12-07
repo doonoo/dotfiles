@@ -24,6 +24,7 @@
     "custom/updates",
     "group/hardware",
     "hyprland/language",
+    "custom/brightness",
     "pulseaudio",
     "bluetooth",
     "network",
@@ -68,6 +69,8 @@
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
   "hyprland/window": {
+    "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next({ prev = true }))'",
+    "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next())'",
     "format": "{title}",
     "max-length": 30,
     "separate-outputs": true,
@@ -96,6 +99,9 @@
     }
   },
   "mpris": {
+    "on-scroll-up": "playerctl position 5+",
+    "on-scroll-down": "playerctl position 5-",
+    "on-click-middle": "swayosd-client --playerctl play-pause",
     "format": "{player_icon}  {title}",
     "format-paused": "{status_icon}  <i>{title}</i>",
     "player-icons": {
@@ -158,7 +164,8 @@
         ""
       ]
     },
-    "scroll-step": 5,
+    "on-scroll-up": "swayosd-client --output-volume +5",
+    "on-scroll-down": "swayosd-client --output-volume -5",
     "on-click": "pavucontrol",
     "on-click-right": "swayosd-client --output-volume mute-toggle"
   },
@@ -221,6 +228,8 @@
   "hyprland/language": {
     "format": "󰌌 {short} {variant}",
     "on-click": "hyprctl switchxkblayout all next",
+    "on-scroll-up": "hyprctl switchxkblayout all prev",
+    "on-scroll-down": "hyprctl switchxkblayout all next",
     "tooltip-format": "Keyboard: {long}\nClick, ALT + SHIFT or SUPER + K to switch"
   },
   "group/traydrawer": {
@@ -231,6 +240,16 @@
   "custom/trayarrow": {
     "format": "󰅁",
     "tooltip-format": "Tray icons (hover to show)"
+  },
+  "custom/brightness": {
+    "exec": "brightness status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11,
+    "on-scroll-up": "brightness up",
+    "on-scroll-down": "brightness down",
+    "on-click": "brightness set 100",
+    "on-click-right": "brightness set 40"
   },
   "custom/weather": {
     "exec": "waybar-weather",

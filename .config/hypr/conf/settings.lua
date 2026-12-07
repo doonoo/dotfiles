@@ -11,8 +11,8 @@ hl.config({
     input = {
         sensitivity = 0.00,
         follow_mouse = 1,
-        kb_layout = "us,us",
-        kb_variant = ",intl",
-        kb_options = "grp:alt_shift_toggle",
+        kb_layout = "us",
+        kb_variant = "",
+        kb_options = "",
     },
 })

@@ -90,6 +90,12 @@ ShellRoot {
             readonly property real cardH: cardW * modelData.height / modelData.width
             readonly property real scale: cardW / modelData.width
 
+            function stepDesktop(d) {          // scroll: go to next/previous desktop on this screen, stay open
+                let i = ids.indexOf(activeId); if (i < 0) i = 0
+                const next = ids[(i + d + ids.length) % ids.length]
+                root.hypr("hl.dispatch(hl.dsp.focus({ workspace = '" + next + "' }))", true)
+                refresh.restart()
+            }
             function cardAt(px, py) {           // px/py in window coordinates -> desktop id or -1
                 for (let i = 0; i < cards.count; i++) {
                     const c = cards.itemAt(i)
@@ -103,6 +109,7 @@ ShellRoot {
                 anchors.fill: parent
                 color: Qt.rgba(0.07, 0.07, 0.11, 0.55)
                 MouseArea { anchors.fill: parent; onClicked: root.open = false }
+                WheelHandler { onWheel: e => win.stepDesktop(e.angleDelta.y < 0 ? 1 : -1) }
             }
 
             Item {
@@ -119,6 +126,7 @@ ShellRoot {
             Column {
                 anchors.centerIn: parent
                 spacing: 18
+                WheelHandler { onWheel: e => win.stepDesktop(e.angleDelta.y < 0 ? 1 : -1) }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -249,7 +257,7 @@ ShellRoot {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "click a window or desktop  ·  drag a window to move it  ·  1-0 jump  ·  Esc close"
+                    text: "click a window or desktop  ·  drag a window to move it  ·  scroll to flip desktops  ·  1-0 jump  ·  Esc close"
                     color: root.surface1
                     font { family: "JetBrainsMono Nerd Font"; pixelSize: 12 }
                 }

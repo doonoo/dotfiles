@@ -97,8 +97,29 @@ for i = 1, 5 do
 end
 bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "Toggle scratchpad")
 bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
-bind(mod .. " + mouse_down",   d.focus({ workspace = "m+1" }), "Next desktop (this screen)")
-bind(mod .. " + mouse_up",     d.focus({ workspace = "m-1" }), "Previous desktop (this screen)")
+-- ── Mouse wheel ─────────────────────────────────────────
+-- Step through this screen's 5 desktops (wraps around, empty ones included)
+local function step_desktop(delta)
+    local ws = hl.get_active_workspace()
+    local base = on_this_screen(1) - 1
+    local cur = (ws and ws.id >= 1 and ws.id <= 10) and (ws.id - base) or 1
+    return base + ((cur - 1 + delta) % 5) + 1
+end
+local function zoom(delta)
+    local z = tonumber((hl.get_config("cursor.zoom_factor"))) or 1
+    z = math.max(1, math.min(6, z * (delta > 0 and 1.25 or 0.8)))
+    if z < 1.05 then z = 1 end
+    hl.config({ cursor = { zoom_factor = z } })
+end
+bind(mod .. " + mouse_down",           function() hl.dispatch(d.focus({ workspace = step_desktop(1) })) end,  "Scroll: next desktop (this screen)")
+bind(mod .. " + mouse_up",             function() hl.dispatch(d.focus({ workspace = step_desktop(-1) })) end, "Scroll: previous desktop (this screen)")
+bind(mod .. " + SHIFT + mouse_down",   function() hl.dispatch(d.window.move({ workspace = step_desktop(1) })) end,  "Scroll: move window to next desktop")
+bind(mod .. " + SHIFT + mouse_up",     function() hl.dispatch(d.window.move({ workspace = step_desktop(-1) })) end, "Scroll: move window to previous desktop")
+bind(mod .. " + ALT + mouse_down",     d.window.cycle_next(),                          "Scroll: focus next window")
+bind(mod .. " + ALT + mouse_up",       d.window.cycle_next({ prev = true }),           "Scroll: focus previous window")
+bind(mod .. " + CTRL + mouse_up",      function() zoom(1) end,                         "Scroll: zoom in (magnifier)")
+bind(mod .. " + CTRL + mouse_down",    function() zoom(-1) end,                        "Scroll: zoom out")
+bind(mod .. " + CTRL + mouse:274",     function() hl.config({ cursor = { zoom_factor = 1 } }) end, "Middle-click: reset zoom")
 bind(mod .. " + CTRL + ALT + right", d.focus({ workspace = "m+1" }), "Next desktop (this screen)")
 bind(mod .. " + CTRL + ALT + left",  d.focus({ workspace = "m-1" }), "Previous desktop (this screen)")
 

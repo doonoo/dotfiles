@@ -37,7 +37,7 @@ tooltip label { color: @text; padding: 4px; }
 
 /* every module is a pill */
 #custom-launcher, #custom-claude, #workspaces, #window, #clock, #mpris, #hardware,
-#pulseaudio, #bluetooth, #network, #tray, #custom-trayarrow, #language, #custom-weather, #custom-updates, #custom-gamemode, #idle_inhibitor, #custom-settings, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power {
+#pulseaudio, #bluetooth, #network, #tray, #custom-trayarrow, #language, #custom-brightness, #custom-weather, #custom-updates, #custom-gamemode, #idle_inhibitor, #custom-settings, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power {
   background: alpha(@base, 0.85);
   border: 1px solid alpha(@surface1, 0.6);
   border-radius: 14px;
@@ -115,3 +115,5 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #idle_inhibitor, #custom-settings, #custom-keybinds, #custom-wallpaper, #custom-notification, #custom-power, #bluetooth { padding: 0 11px; }
 #custom-trayarrow { color: @overlay0; padding: 0 10px; }
 #traydrawer #tray { margin-left: 5px; }
+#custom-brightness { color: @yellow; }
+#custom-brightness:hover { background: @surface0; }
