@@ -47,11 +47,26 @@ ShellRoot {
         hypr("hl.dispatch(hl.dsp.window.move({ workspace = '" + id + "', window = 'address:" + addr + "', follow = false }))", true)
         refresh.restart()
     }
+    // Drag and drop state, shared by both screens (positions are in global desktop pixels)
+    property var dragWin: null        // HyprlandToplevel being dragged
+    property real dragW: 0
+    property real dragH: 0
+    property point dragPos: Qt.point(0, 0)
+    property point dragOffset: Qt.point(0, 0)
+    property int dropId: -1
+    function dropAt(gx, gy) {          // which desktop (on any screen) is under this global point
+        for (const inst of screens.instances) {
+            const id = inst.cardAt(gx - inst.modelData.x, gy - inst.modelData.y)
+            if (id > 0) return id
+        }
+        return -1
+    }
     Timer { id: refresh; interval: 150; onTriggered: { Hyprland.refreshToplevels(); Hyprland.refreshWorkspaces() } }
     function goWorkspace(id) { hypr("hl.dispatch(hl.dsp.focus({ workspace = '" + id + "' }))") }
     function goWindow(addr) { hypr("hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))") }
 
     Variants {
+        id: screens
         model: Quickshell.screens
 
         PanelWindow {
@@ -75,13 +90,6 @@ ShellRoot {
             readonly property real cardH: cardW * modelData.height / modelData.width
             readonly property real scale: cardW / modelData.width
 
-            // Drag and drop state
-            property var dragWin: null        // HyprlandToplevel being dragged
-            property real dragW: 0
-            property real dragH: 0
-            property point dragPos: Qt.point(0, 0)
-            property point dragOffset: Qt.point(0, 0)
-            property int dropId: -1
             function cardAt(px, py) {           // px/py in window coordinates -> desktop id or -1
                 for (let i = 0; i < cards.count; i++) {
                     const c = cards.itemAt(i)
@@ -146,10 +154,10 @@ ShellRoot {
                                 radius: 12
                                 color: root.base
                                 clip: true
-                                border.color: win.dragWin && win.dropId === card.wsId ? root.blue
+                                border.color: root.dragWin && root.dropId === card.wsId ? root.blue
                                     : card.wsId === win.activeId ? root.mauve
                                     : bgArea.containsMouse ? root.blue : root.surface1
-                                border.width: win.dragWin && win.dropId === card.wsId ? 3 : 2
+                                border.width: root.dragWin && root.dropId === card.wsId ? 3 : 2
 
                                 MouseArea {
                                     id: bgArea
@@ -199,7 +207,7 @@ ShellRoot {
                                             color: root.text
                                             font { family: "JetBrainsMono Nerd Font"; pixelSize: 10 }
                                         }
-                                        opacity: win.dragWin === w.modelData ? 0.35 : 1
+                                        opacity: root.dragWin === w.modelData ? 0.35 : 1
                                         MouseArea {
                                             id: wArea
                                             anchors.fill: parent
@@ -212,21 +220,21 @@ ShellRoot {
                                                 if (!pressed) return
                                                 if (!dragged && Math.abs(m.x - start.x) + Math.abs(m.y - start.y) > 6) {
                                                     dragged = true
-                                                    win.dragW = w.width; win.dragH = w.height
-                                                    win.dragOffset = Qt.point(m.x, m.y)
-                                                    win.dragWin = w.modelData
+                                                    root.dragW = w.width; root.dragH = w.height
+                                                    root.dragOffset = Qt.point(m.x, m.y)
+                                                    root.dragWin = w.modelData
                                                 }
                                                 if (dragged) {
-                                                    const p = mapToItem(null, m.x, m.y)
-                                                    win.dragPos = p
-                                                    win.dropId = win.cardAt(p.x, p.y)
+                                                    const p = mapToItem(null, m.x, m.y)   // keeps coming even past this screen's edge
+                                                    root.dragPos = Qt.point(p.x + win.modelData.x, p.y + win.modelData.y)
+                                                    root.dropId = root.dropAt(root.dragPos.x, root.dragPos.y)
                                                 }
                                             }
                                             onReleased: m => {
                                                 if (dragged) {
-                                                    const target = win.dropId
+                                                    const target = root.dropId
                                                     if (target > 0 && target !== card.wsId) root.moveWindow(w.ipc.address, target)
-                                                    win.dragWin = null; win.dropId = -1; dragged = false
+                                                    root.dragWin = null; root.dropId = -1; dragged = false
                                                 } else {
                                                     root.goWindow(w.ipc.address)
                                                 }
@@ -248,11 +256,11 @@ ShellRoot {
             }
 
             Rectangle {
-                visible: win.dragWin !== null
+                visible: root.dragWin !== null
                 z: 100
-                x: win.dragPos.x - win.dragOffset.x
-                y: win.dragPos.y - win.dragOffset.y
-                width: win.dragW; height: win.dragH
+                x: root.dragPos.x - win.modelData.x - root.dragOffset.x
+                y: root.dragPos.y - win.modelData.y - root.dragOffset.y
+                width: root.dragW; height: root.dragH
                 radius: 6
                 color: root.surface0
                 border.width: 2
@@ -261,7 +269,7 @@ ShellRoot {
                 ScreencopyView {
                     anchors.fill: parent
                     anchors.margins: 2
-                    captureSource: win.dragWin ? win.dragWin.wayland : null
+                    captureSource: root.dragWin ? root.dragWin.wayland : null
                     live: true
                 }
             }
