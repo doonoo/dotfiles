@@ -137,7 +137,7 @@ export const register: Register = on => {
           {head}
           <Text><Text color={t.muted}>focus  </Text><Text color={t.accent2}>{info.folder}{info.branch ? ` / ${info.branch}` : ''}</Text></Text>
           <Text><Text color={t.muted}>mood   </Text><Text color={t.accent3}>{t.name}</Text><Text color={t.muted}>  ·  /themes to change</Text></Text>
-          <Text color={t.muted}>— ◆ {t.scene} — {e.props.isWorking ? 'on a quest…' : 'standing guard'} —</Text>
+          <Text color={t.muted}>— ◆ {t.scene} — {e.props.isWorking ? 'on a mission…' : 'on watch'} —</Text>
         </Box>
       </Box>
     )

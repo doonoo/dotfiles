@@ -92,27 +92,28 @@ export function buildScene(t: Theme, cols: number, rows: number): Grid {
   })
 }
 
-// ── Pixel knight helmet mascot: '.' empty, H helmet, S shine, D dark, P plume
+// ── Pixel soldier mascot: '.' empty, O helmet olive, o camo spot, G goggle strap, B goggle lens,
+//    M balaclava, W eyes, V vest, P pouches, F patch
 const KNIGHT = [
-  '...HHHHHHHHHH...',
-  '..HHHHHHHHHHHH..',
-  '..HSHHHHHHHHHH..',
-  '..HSHHHHHHHHHH..',
-  '..DDDDDDDDDDDD..',
-  '..HHHHHDDHHHHH..',
-  '..HHHHHDDHHHHH..',
-  '..HHHHHDDHHHHH..',
-  '..HHHHHHHHHHHH..',
-  '...HHHHHHHHHH...',
-  '.PPPPPPPPPPPPPP.',
-  'PPPPPPPSSPPPPPPP',
-  'PPPPPSSSSSSPPPPP',
-  'PPPPPPPSSPPPPPPP',
+  '.....OOOOOO.....',
+  '...OOOoOOOOOO...',
+  '..OOOOOOOoOOoO..',
+  '..OoOOOOOOOOOO..',
+  '..GGGGGGGGGGGG..',
+  '..GBBBGGGGBBBG..',
+  '.OOOOOOOOOOOOOO.',
+  '...MMMMMMMMMM...',
+  '...MWWMMMMWWM...',
+  '...MMMMMMMMMM...',
+  '....MMMMMMMM....',
+  '.VVVVVMMMMVVVVV.',
+  'VVPPVVVVVVVVPPVV',
+  'VVPPVVVVVFFVPPVV',
 ]
 export type Cell = { ch: string; fg?: string; bg?: string }
 /** Two pixel rows per text row, drawn with half blocks. */
 export function knight(t: Theme): Cell[][] {
-  const pal: Record<string, string> = { H: t.accent, S: t.fg, D: t.crust, P: t.accent2 }
+  const pal: Record<string, string> = { O: '#6b7a45', o: '#4a5530', G: '#28282c', B: t.accent2, M: '#3e3e4a', W: t.fg, V: '#8a7a55', P: '#5c5238', F: t.accent }
   const out: Cell[][] = []
   for (let y = 0; y < KNIGHT.length; y += 2) {
     const top = KNIGHT[y]!, bot = KNIGHT[y + 1] ?? ''
