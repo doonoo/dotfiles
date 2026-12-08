@@ -20,6 +20,7 @@ require("conf.autostart")
 require("conf.look")
 require("conf.rules")
 require("conf.keybinds")
+require("conf.plugins")
 
 -- ── Input ───────────────────────────────────────────────
 hl.config({

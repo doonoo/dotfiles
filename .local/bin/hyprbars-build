@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Build the hyprbars plugin (window title bars) for the Hyprland version that's installed now.
+# Run this after a Hyprland update if the title bars disappear.
+set -e
+SRC="$HOME/.local/src/hyprland-plugins"
+OUT="$HOME/.local/lib/hyprland"
+ver=$(pacman -Q hyprland | awk '{print $2}' | cut -d- -f1)     # e.g. 0.57.2
+[ -d "$SRC" ] || git clone -q https://github.com/hyprwm/hyprland-plugins.git "$SRC"
+cd "$SRC"; git fetch -q --tags origin
+# use the plugin code released for this Hyprland version (falls back to the newest)
+tag=$(git tag -l "v$ver*" | sort -V | tail -1)
+if [ -n "$tag" ]; then git checkout -q "$tag"; else git checkout -q origin/main; fi
+make -C hyprbars clean >/dev/null 2>&1 || true
+make -C hyprbars all
+mkdir -p "$OUT"; install -m755 hyprbars/hyprbars.so "$OUT/hyprbars.so"
+echo "$ver" > "$OUT/hyprbars.version"
+echo "hyprbars built for Hyprland $ver. Reloading…"
+hyprctl reload >/dev/null && hyprctl configerrors
