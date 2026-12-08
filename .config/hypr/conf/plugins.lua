@@ -3,8 +3,11 @@
 -- Built locally by `hyprbars-build` (run it again after a Hyprland update).
 -- It only loads if it was built for the Hyprland version that's running, so an update
 -- can't crash your login; the bars just disappear until you rebuild.
--- Turn it off: set ENABLE_HYPRBARS to false.
-local ENABLE_HYPRBARS = true
+-- hyprglass: "liquid glass" look (frosted blur, edge light, refraction) on see-through windows.
+-- Built from ~/.local/src/hyprglass (branch hyprland-0.57); game mode turns it off.
+-- Turn either off: set ENABLE_HYPRBARS / ENABLE_HYPRGLASS to false.
+local ENABLE_HYPRBARS  = true
+local ENABLE_HYPRGLASS = true
 
 local c = require("conf.colors")
 local dir = os.getenv("HOME") .. "/.local/lib/hyprland/"
@@ -51,5 +54,35 @@ if ENABLE_HYPRBARS and read(dir .. "hyprbars.version") and read(dir .. "hyprbars
             action = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']] })
         hl.plugin.hyprbars.add_button({ bg_color = c.surface2, fg_color = c.text, size = 13, icon = "\u{F0377}",
             action = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']] })
+    end
+end
+
+-- ── hyprglass ──
+local function built_for_running(name)
+    local v = read(dir .. name .. ".version")
+    return v and v == running_version()
+end
+if ENABLE_HYPRGLASS and built_for_running("hyprglass") then
+    pcall(hl.plugin.load, dir .. "hyprglass.so")
+    if hl.plugin.hyprglass then
+        local hg = hl.plugin.hyprglass
+        hg.config({
+            default_theme = "dark",
+            tint_color    = 0x8a7cc81c,          -- faint violet tint
+            blur_strength = 1.6,
+            blur_iterations = 3,
+            refraction_strength = 0.45,
+            chromatic_aberration = 0.25,
+            fresnel_strength = 0.45,
+            specular_strength = 0.5,
+            bevel_strength = 0.35,
+            bevel_color   = 0xcba6f755,           -- mauve edge line
+            focus_light   = 0.5,                  -- glowing edge on the window you're using
+            focus_light_color = 0x89b4fa88,       -- blue
+            dark = { brightness = 0.8, saturation = 0.85, adaptive_dim = 0.45 },
+            layers = { enabled = true },
+        })
+        hg.layer("swaync", { preset = "subtle" })
+        hg.layer("rofi",   { preset = "subtle" })
     end
 end

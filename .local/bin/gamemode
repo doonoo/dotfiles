@@ -12,6 +12,7 @@ else
   hyprctl eval 'hl.config({ animations = { enabled = false },
     decoration = { blur = { enabled = false }, shadow = { enabled = false }, rounding = 0, inactive_opacity = 1.0 },
     general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })' >/dev/null
+  hyprctl eval 'if hl.plugin.hyprglass then hl.plugin.hyprglass.config({ enabled = false }) end' >/dev/null
   notify-send -a "Game mode" "Game mode on" "Effects off for more FPS (SUPER + G to undo)"
 fi
 pkill -RTMIN+9 waybar 2>/dev/null || true
