@@ -61,7 +61,19 @@ bind(mod .. " + SHIFT + C",    d.exec_cmd("hyprpicker -a -f hex"), "Color picker
 
 -- Windows
 bind(mod .. " + C",            d.window.close(),                         "Close window")
-bind(mod .. " + V",            d.window.float({ action = "toggle" }),    "Toggle floating")
+bind(mod .. " + V",            function()
+    -- float at a comfortable size in the middle of the screen (or tile it again)
+    local w = hl.get_active_window()
+    local was_floating = w and w.floating   -- read it before it changes
+    hl.dispatch(d.window.float({ action = "toggle" }))
+    if w and not was_floating then
+        hl.timer(function()                  -- wait a moment for it to become floating
+            local m = hl.get_active_monitor()
+            hl.dispatch(d.window.resize({ x = math.floor(m.width * 0.6), y = math.floor(m.height * 0.65) }))
+            hl.dispatch(d.window.center())
+        end, { timeout = 60, type = "oneshot" })
+    end
+end,                                                                     "Float / tile window (floats centered)")
 bind(mod .. " + F",            d.window.fullscreen({ mode = "fullscreen", action = "toggle" }), "Fullscreen")
 bind(mod .. " + SHIFT + F",    d.window.fullscreen({ mode = "maximized",  action = "toggle" }), "Maximize")
 bind(mod .. " + P",            d.window.pseudo(),                        "Pseudo-tile")
@@ -72,7 +84,30 @@ bind(mod .. " + TAB",          d.exec_cmd("overview"),                   "Overvi
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     bind(mod .. " + " .. dir,             d.focus({ direction = dir }),       "Focus " .. dir)
     bind(mod .. " + SHIFT + " .. dir,     d.window.move({ direction = dir }), "Move window " .. dir)
+    bind(mod .. " + ALT + " .. dir,       d.window.swap({ direction = dir }), "Swap window with the one " .. dir)
+    bind(mod .. " + CTRL + SHIFT + " .. dir, d.window.move({ into_or_create_group = dir }), "Tabs: stack this window with the one " .. dir)
 end
+
+-- Tabs: stack windows in one spot with a tab bar (drag a window onto the bar to add it)
+bind(mod .. " + X",             d.group.toggle(),                   "Tabs: turn this window into a tab group / undo")
+bind(mod .. " + bracketright",  d.group.next(),                     "Tabs: next tab")
+bind(mod .. " + bracketleft",   d.group.prev(),                     "Tabs: previous tab")
+bind(mod .. " + SHIFT + X",     d.window.move({ out_of_group = "right" }), "Tabs: take this tab out of the group")
+
+-- Layouts: how windows are arranged on a desktop
+local layouts = { "dwindle", "master", "scrolling" }
+local layout_names = { dwindle = "Split (each new window splits the space)",
+                       master = "Main + stack (one big window, the rest stacked)",
+                       scrolling = "Scrolling (windows in a long row, scroll through them)" }
+bind(mod .. " + Z", function()
+    local cur = hl.get_config("general.layout")
+    local nxt = layouts[1]
+    for i, l in ipairs(layouts) do if l == cur then nxt = layouts[i % #layouts + 1] end end
+    hl.config({ general = { layout = nxt } })
+    hl.dispatch(d.exec_cmd("notify-send -t 2500 -a Layout 'Layout' '" .. layout_names[nxt] .. "'"))
+end,                                                                "Switch layout: split / main+stack / scrolling")
+bind(mod .. " + SHIFT + RETURN", d.layout("swapwithmaster"),        "Main+stack layout: make this the main window")
+bind(mod .. " + grave",          d.focus({ last = true }), "Jump back to the previous window")
 local step = 40
 bind(mod .. " + CTRL + left",  d.window.resize({ x = -step, y = 0, relative = true }), "Resize narrower", { repeating = true })
 bind(mod .. " + CTRL + right", d.window.resize({ x =  step, y = 0, relative = true }), "Resize wider",    { repeating = true })

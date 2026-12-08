@@ -44,8 +44,37 @@ hl.config({
 
     animations = { enabled = true },
 
-    dwindle = { preserve_split = true },
-    master  = { new_status = "master" },
+    dwindle = { preserve_split = true, smart_split = false },
+    master  = { new_status = "master", mfact = 0.55 },
+    scrolling = { column_width = 0.5, fullscreen_on_one_column = true, follow_focus = true },
+
+    -- Tabs ("groups"): several windows share one spot, with a tab bar on top (SUPER + X)
+    group = {
+        drag_into_group = 1,                 -- drag a window onto a tab bar to add it
+        merge_groups_on_drag = true,
+        col = {
+            border_active   = { colors = { c.alpha("mauve", "ff"), c.alpha("blue", "ff") }, angle = 45 },
+            border_inactive = c.alpha("surface1", "aa"),
+        },
+        groupbar = {
+            enabled = true,
+            font_family = "JetBrainsMono Nerd Font",
+            font_size = 11,
+            height = 18,
+            gradients = true,
+            rounding = 8,
+            gaps_in = 3,
+            gaps_out = 3,
+            middle_click_close = true,
+            scrolling = true,                -- scroll the tab bar to switch tabs
+            text_color = c.crust,
+            text_color_inactive = c.text,
+            col = {
+                active   = c.alpha("mauve", "ee"),
+                inactive = c.alpha("surface0", "cc"),
+            },
+        },
+    },
 
     misc = {
         force_default_wallpaper = 0,
