@@ -1,296 +1,38 @@
 // Waybar · Catppuccin Mocha · floating pills
-{
-  "layer": "top",
-  "position": "top",
-  "height": 38,
-  "margin-top": 8,
-  "margin-left": 12,
-  "margin-right": 12,
-  "spacing": 5,
-  "modules-left": [
-    "custom/launcher",
-    "custom/claude",
-    "hyprland/workspaces",
-    "hyprland/window",
-    "mpris",
-    "custom/weather"
-  ],
-  "modules-center": [
-    "clock",
-    "custom/recording"
-  ],
-  "modules-right": [
-    "custom/gamemode",
-    "custom/updates",
-    "group/hardware",
-    "hyprland/language",
-    "pulseaudio",
-    "bluetooth",
-    "network",
-    "group/traydrawer",
-    "idle_inhibitor",
-    "custom/settings",
-    "custom/keybinds",
-    "custom/wallpaper",
-    "custom/notification",
-    "custom/power"
-  ],
-  "custom/launcher": {
-    "format": "",
-    "tooltip-format": "Apps (SUPER + Space)",
-    "on-click": "rofi -show drun",
-    "on-click-right": "keybinds"
+// One bar per screen, each with its own modules so both have room.
+// Module settings live in modules.jsonc.
+[
+  {
+    // ── Left screen: media, weather, system stats ──
+    "output": "HDMI-A-4",
+    "layer": "top",
+    "position": "top",
+    "height": 38,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "spacing": 5,
+    "include": ["~/.config/waybar/modules.jsonc"],
+    "modules-left":   ["custom/launcher", "custom/claude", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock", "custom/recording", "custom/weather"],
+    "modules-right":  ["mpris", "custom/gamemode", "custom/updates", "group/hardware",
+                       "pulseaudio", "custom/notification", "custom/power"]
   },
-  "hyprland/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "active": "",
-      "default": "",
-      "empty": ""
-    },
-    "persistent-workspaces": {
-      "HDMI-A-4": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "HDMI-A-3": [
-        6,
-        7,
-        8,
-        9,
-        10
-      ]
-    },
-    "on-scroll-up": "hyprctl eval 'scroll_desktops(-1)'",
-    "on-scroll-down": "hyprctl eval 'scroll_desktops(1)'"
-  },
-  "hyprland/window": {
-    "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next({ prev = true }))'",
-    "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.window.cycle_next())'",
-    "format": "{title}",
-    "max-length": 30,
-    "separate-outputs": true,
-    "rewrite": {
-      "": "  Desktop"
-    }
-  },
-  "clock": {
-    "format": "  {:%H:%M}",
-    "format-alt": "  {:%A, %d %B %Y}",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "calendar": {
-      "mode": "month",
-      "weeks-pos": "",
-      "on-scroll": 1,
-      "format": {
-        "months": "<span color='#cba6f7'><b>{}</b></span>",
-        "days": "<span color='#cdd6f4'>{}</span>",
-        "weekdays": "<span color='#89b4fa'><b>{}</b></span>",
-        "today": "<span color='#89b4fa'><b><u>{}</u></b></span>"
-      }
-    },
-    "actions": {
-      "on-scroll-up": "shift_up",
-      "on-scroll-down": "shift_down"
-    }
-  },
-  "mpris": {
-    "on-scroll-up": "playerctl position 5+",
-    "on-scroll-down": "playerctl position 5-",
-    "on-click-middle": "swayosd-client --playerctl play-pause",
-    "format": "{player_icon}  {title}",
-    "format-paused": "{status_icon}  <i>{title}</i>",
-    "player-icons": {
-      "default": "",
-      "spotify": "",
-      "firefox": "",
-      "brave": ""
-    },
-    "status-icons": {
-      "paused": ""
-    },
-    "max-length": 30
-  },
-  "group/hardware": {
-    "orientation": "horizontal",
-    "modules": [
-      "cpu",
-      "temperature",
-      "memory",
-      "temperature#gpu"
-    ]
-  },
-  "cpu": {
-    "format": "  {usage}%",
-    "interval": 3,
-    "on-click": "btop-float"
-  },
-  "temperature": {
-    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
-    "input-filename": "temp1_input",
-    "critical-threshold": 85,
-    "format": "{icon} {temperatureC}°",
-    "format-icons": [
-      "",
-      "",
-      ""
-    ],
-    "tooltip-format": "CPU {temperatureC}°C"
-  },
-  "temperature#gpu": {
-    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:03.1/0000:09:00.0/hwmon",
-    "input-filename": "temp1_input",
-    "critical-threshold": 90,
-    "format": "󰢮 {temperatureC}°",
-    "tooltip-format": "GPU {temperatureC}°C"
-  },
-  "memory": {
-    "format": "󰍛 {percentage}%",
-    "interval": 5,
-    "tooltip-format": "{used:0.1f} / {total:0.1f} GiB"
-  },
-  "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
-    "format-icons": {
-      "headphone": "",
-      "default": [
-        "",
-        "",
-        ""
-      ]
-    },
-    "on-scroll-up": "swayosd-client --output-volume +5",
-    "on-scroll-down": "swayosd-client --output-volume -5",
-    "on-click": "pavucontrol",
-    "on-click-right": "swayosd-client --output-volume mute-toggle"
-  },
-  "bluetooth": {
-    "format": "",
-    "format-disabled": "󰂲",
-    "format-connected": " {num_connections}",
-    "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "blueman-manager"
-  },
-  "network": {
-    "format-wifi": "  {essid}",
-    "format-ethernet": "󰈀 wired",
-    "format-disconnected": "󰤮 offline",
-    "tooltip-format": "{ifname}  {ipaddr}\n {bandwidthDownBytes}   {bandwidthUpBytes}",
-    "max-length": 20,
-    "on-click": "nm-connection-editor"
-  },
-  "tray": {
-    "icon-size": 16,
-    "spacing": 8
-  },
-  "custom/notification": {
-    "tooltip": false,
-    "format": "{icon}",
-    "format-icons": {
-      "notification": "<span foreground='#cba6f7'><sup></sup></span>",
-      "none": "",
-      "dnd-notification": "<span foreground='#cba6f7'><sup></sup></span>",
-      "dnd-none": "",
-      "inhibited-notification": "<span foreground='#cba6f7'><sup></sup></span>",
-      "inhibited-none": "",
-      "dnd-inhibited-notification": "<span foreground='#cba6f7'><sup></sup></span>",
-      "dnd-inhibited-none": ""
-    },
-    "return-type": "json",
-    "exec-if": "which swaync-client",
-    "exec": "swaync-client -swb",
-    "on-click": "swaync-client -t -sw",
-    "on-click-right": "swaync-client -d -sw",
-    "escape": true
-  },
-  "custom/power": {
-    "format": "⏻",
-    "tooltip-format": "Power menu (SUPER + M)",
-    "on-click": "wlogout -b 5 -T 400 -B 400"
-  },
-  "custom/wallpaper": {
-    "exec": "wallpaper status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 8,
-    "on-click": "wallpaper pick",
-    "on-click-right": "wallpaper random",
-    "on-scroll-up": "wallpaper prev",
-    "on-scroll-down": "wallpaper next",
-    "on-click-middle": "kitty --class floating-term -o initial_window_width=700 -o initial_window_height=220 sh -c 'sddm-wallpaper; sleep 2'"
-  },
-  "hyprland/language": {
-    "format": "󰌌 {short} {variant}",
-    "on-click": "hyprctl switchxkblayout all next",
-    "on-scroll-up": "hyprctl switchxkblayout all prev",
-    "on-scroll-down": "hyprctl switchxkblayout all next",
-    "tooltip-format": "Keyboard: {long}\nClick, ALT + SHIFT or SUPER + K to switch"
-  },
-  "group/traydrawer": {
-    "orientation": "horizontal",
-    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "click-to-reveal": false },
-    "modules": ["custom/trayarrow", "tray"]
-  },
-  "custom/trayarrow": {
-    "format": "󰅁",
-    "tooltip-format": "Tray icons (hover to show)"
-  },
-  "custom/weather": {
-    "exec": "waybar-weather",
-    "return-type": "json",
-    "interval": 1800,
-    "on-click": "xdg-open https://wttr.in"
-  },
-  "custom/updates": {
-    "exec": "waybar-updates",
-    "return-type": "json",
-    "interval": 3600,
-    "signal": 10,
-    "on-click": "kitty --title 'System update' update-system",
-    "on-click-right": "pkill -RTMIN+10 waybar"
-  },
-  "custom/gamemode": {
-    "exec": "[ -f \"$XDG_RUNTIME_DIR/hypr-gamemode\" ] && echo '󰺵 Game mode' || echo ''",
-    "interval": "once",
-    "signal": 9,
-    "tooltip-format": "Game mode is on: effects off for more FPS\nClick or SUPER + G to turn off",
-    "on-click": "gamemode"
-  },
-  "idle_inhibitor": {
-    "format": "{icon}",
-    "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
-    "tooltip-format-activated": "Keep awake: ON\nScreen won't lock or turn off. Click to turn off.",
-    "tooltip-format-deactivated": "Keep awake: off\nClick to stop the screen locking or turning off."
-  },
-  "custom/settings": {
-    "format": "󰒓",
-    "tooltip-format": "Settings (SUPER + I)",
-    "on-click": "hypr-settings"
-  },
-  "custom/keybinds": {
-    "format": "",
-    "tooltip-format": "Keyboard shortcuts (SUPER + /)",
-    "on-click": "keybinds"
-  },
-  "custom/claude": {
-    "format": "✦",
-    "tooltip-format": "Claude Code\nClick: continue last chat (SUPER + A)\nRight-click: pick a past chat\nMiddle-click: new chat\nClaude Desktop: SUPER + D",
-    "on-click": "claude-term continue",
-    "on-click-right": "claude-term resume",
-    "on-click-middle": "claude-term new"
-  },
-  "custom/recording": {
-    "exec": "screenrec status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 9,
-    "on-click": "screenrec region",
-    "on-click-right": "screenrec audio",
-    "on-click-middle": "screenrec screen"
+  {
+    // ── Right screen: connections, tray, settings ──
+    "output": "HDMI-A-3",
+    "layer": "top",
+    "position": "top",
+    "height": 38,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "spacing": 5,
+    "include": ["~/.config/waybar/modules.jsonc"],
+    "modules-left":   ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock", "custom/recording"],
+    "modules-right":  ["hyprland/language", "pulseaudio", "bluetooth", "network", "tray",
+                       "idle_inhibitor", "custom/settings", "custom/keybinds", "custom/wallpaper",
+                       "custom/notification", "custom/power"]
   }
-}
+]
