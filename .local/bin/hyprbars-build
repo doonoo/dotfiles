@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the hyprbars plugin (window title bars) for the Hyprland version that's installed now.
+# Build the Hyprland plugins (hyprbars title bars + hyprglass glass look) for the Hyprland version that's installed now.
 # Run this after a Hyprland update if the title bars disappear.
 set -e
 SRC="$HOME/.local/src/hyprland-plugins"
@@ -15,4 +15,17 @@ make -C hyprbars all
 mkdir -p "$OUT"; install -m755 hyprbars/hyprbars.so "$OUT/hyprbars.so"
 echo "$ver" > "$OUT/hyprbars.version"
 echo "hyprbars built for Hyprland $ver. Reloading…"
+hyprctl reload >/dev/null && hyprctl configerrors
+
+# ── hyprglass (liquid glass look) ──
+G="$HOME/.local/src/hyprglass"
+[ -d "$G" ] || git clone -q https://github.com/hyprnux/hyprglass.git "$G"
+cd "$G"; git fetch -q origin
+branch="hyprland-${ver%.*}"                        # e.g. hyprland-0.57
+if git rev-parse -q --verify "origin/$branch" >/dev/null; then git checkout -q "$branch" && git reset -q --hard "origin/$branch"
+else git checkout -q main && git reset -q --hard origin/main; fi
+make clean >/dev/null 2>&1 || true
+make -j"$(nproc)" >/dev/null
+install -m755 hyprglass.so "$OUT/hyprglass.so"; echo "$ver" > "$OUT/hyprglass.version"
+echo "hyprglass built for Hyprland $ver."
 hyprctl reload >/dev/null && hyprctl configerrors
