@@ -169,6 +169,6 @@ case "${1:-pick}" in
   pause)   mpv_cmd '{"command":["set_property","pause",true]}' ;;
   resume)  mpv_cmd '{"command":["set_property","pause",false]}' ;;
   status)  kind=""; is_animated "$(current)" && kind=" (animated)"
-           printf '{"text":"%s","tooltip":"Wallpaper: %s%s\\nClick: pick · Right-click: random\\nScroll: next/prev · Middle-click: use on login screen"}\n' $'\uf03e' "$(basename "$(current)")" "$kind\\nAuto-change: $(auto_now)" ;;
+           printf '{"text":"%s","tooltip":"Wallpaper: %s%s\\nClick: pick · Right-click: random\\nScroll: next/prev · Middle-click: use on login screen"}\n' $'\uf03e' "$(basename "$(current)")" "$kind\\nAuto-change: $(auto_now)  (SUPER + ALT + W to change)" ;;
   *)       set_wall "$(readlink -f "$1")" ;;
 esac
