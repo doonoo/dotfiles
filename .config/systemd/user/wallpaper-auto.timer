@@ -1,0 +1,9 @@
+[Unit]
+Description=Random wallpaper every 30min
+
+[Timer]
+OnActiveSec=30min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target

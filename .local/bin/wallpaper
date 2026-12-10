@@ -4,6 +4,7 @@
 #   random    – random wallpaper
 #   next/prev – step through the folder alphabetically
 #   pause/resume – pause an animated (video) wallpaper, e.g. for game mode
+#   auto [15m|30m|1h|3h|1d|off] – change to a random wallpaper on a timer (no value: menu to pick)
 #
 # Pictures and GIFs are drawn by awww. Videos (mp4/webm/mkv/mov) are played by mpvpaper on every
 # screen, muted and looping, and pause by themselves while windows cover them.
@@ -87,6 +88,46 @@ step() {  # step +1 | -1
   set_wall "${all[$(( (i + $1 + n) % n ))]}"
 }
 
+UNITS="$HOME/.config/systemd/user"
+
+auto_now() {  # current auto-change interval, or "off"
+  systemctl --user is-active -q wallpaper-auto.timer 2>/dev/null \
+    && sed -n 's/^OnUnitActiveSec=//p' "$UNITS/wallpaper-auto.timer" || echo off
+}
+
+auto_set() {  # auto_set <interval|off>
+  if [[ "$1" == off ]]; then
+    systemctl --user disable --now wallpaper-auto.timer 2>/dev/null
+    notify-send "Wallpaper" "Auto-change turned off"; return
+  fi
+  mkdir -p "$UNITS"
+  cat > "$UNITS/wallpaper-auto.service" <<EOT
+[Unit]
+Description=Change to a random wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=$HOME/.local/bin/wallpaper random
+# keep the video player (mpvpaper) running after this job finishes
+KillMode=process
+EOT
+  cat > "$UNITS/wallpaper-auto.timer" <<EOT
+[Unit]
+Description=Random wallpaper every $1
+
+[Timer]
+OnActiveSec=$1
+OnUnitActiveSec=$1
+
+[Install]
+WantedBy=timers.target
+EOT
+  systemctl --user daemon-reload
+  systemctl --user enable wallpaper-auto.timer >/dev/null 2>&1
+  systemctl --user restart wallpaper-auto.timer
+  notify-send "Wallpaper" "New random wallpaper every $1"
+}
+
 case "${1:-pick}" in
   pick)
     thumbs
@@ -116,9 +157,18 @@ case "${1:-pick}" in
   next)    step 1 ;;
   prev)    step -1 ;;
   restore) [[ -e "$STATE" ]] && set_wall "$(current)" || set_wall "$DEFAULT" ;;
+  auto)
+    if [[ -n "$2" ]]; then auto_set "$2"; exit; fi
+    now=$(auto_now)
+    choice=$(printf '%s\n' "Off" "Every 15 minutes" "Every 30 minutes" "Every hour" "Every 3 hours" "Every day" \
+             | rofi -dmenu -i -p "Auto-change (now: $now)")
+    case "$choice" in
+      Off) auto_set off ;;  "Every 15 minutes") auto_set 15min ;;  "Every 30 minutes") auto_set 30min ;;
+      "Every hour") auto_set 1h ;;  "Every 3 hours") auto_set 3h ;;  "Every day") auto_set 1d ;;
+    esac ;;
   pause)   mpv_cmd '{"command":["set_property","pause",true]}' ;;
   resume)  mpv_cmd '{"command":["set_property","pause",false]}' ;;
   status)  kind=""; is_animated "$(current)" && kind=" (animated)"
-           printf '{"text":"%s","tooltip":"Wallpaper: %s%s\\nClick: pick · Right-click: random\\nScroll: next/prev · Middle-click: use on login screen"}\n' $'\uf03e' "$(basename "$(current)")" "$kind" ;;
+           printf '{"text":"%s","tooltip":"Wallpaper: %s%s\\nClick: pick · Right-click: random\\nScroll: next/prev · Middle-click: use on login screen"}\n' $'\uf03e' "$(basename "$(current)")" "$kind\\nAuto-change: $(auto_now)" ;;
   *)       set_wall "$(readlink -f "$1")" ;;
 esac

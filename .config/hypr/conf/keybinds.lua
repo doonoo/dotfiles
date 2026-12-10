@@ -46,6 +46,7 @@ bind(mod .. " + M",            d.exec_cmd("wlogout -b 5 -T 400 -B 400"), "Power 
 bind(mod .. " + N",            d.exec_cmd("swaync-client -t -sw"), "Notification center")
 bind(mod .. " + W",            d.exec_cmd("wallpaper random"),     "Random wallpaper")
 bind(mod .. " + SHIFT + W",    d.exec_cmd("wallpaper pick"),       "Pick wallpaper")
+bind(mod .. " + ALT + W",      d.exec_cmd("wallpaper auto"),       "Auto-change wallpaper (pick interval)")
 bind(mod .. " + SHIFT + N",    d.exec_cmd("nightlight"),           "Toggle night light")
 bind(mod .. " + SHIFT + R",    d.exec_cmd("pkill -x waybar"), "Restart top bar")
 

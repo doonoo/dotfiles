@@ -1,0 +1,8 @@
+[Unit]
+Description=Change to a random wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=/home/emmanuel/.local/bin/wallpaper random
+# keep the video player (mpvpaper) running after this job finishes
+KillMode=process
