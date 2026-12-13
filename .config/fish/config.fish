@@ -62,3 +62,6 @@ if status is-interactive
     command -q zoxide;   and zoxide init fish --cmd cd | source   # `cd` learns your favorite folders
     command -q starship; and starship init fish | source
 end
+
+# Ring the terminal bell when sudo asks for a password (kitty turns that into a notification)
+set -gx SUDO_PROMPT (printf '\a')'[sudo] password for %p: '
