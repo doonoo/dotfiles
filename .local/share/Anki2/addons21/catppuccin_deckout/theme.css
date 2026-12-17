@@ -1,0 +1,104 @@
+/* Catppuccin Deck-Out: injected into every Anki web page. __VARS__ is filled in by __init__.py */
+:root.night-mode, html:root[class*="night-mode"] { __VARS__ --border-radius: 8px !important; --border-radius-medium: 14px !important; }
+
+/* UI font everywhere except inside the card itself */
+body:not(.card), body:not(.card) button, body:not(.card) input, body:not(.card) select {
+  font-family: "Inter", "Noto Sans", sans-serif;
+}
+::selection { background: rgba(203, 166, 247, .35); }
+
+/* Scrollbars: thin pills */
+html body:not(.isMac)::-webkit-scrollbar, html body:not(.isMac) *::-webkit-scrollbar { width: 9px !important; height: 9px !important; background: transparent !important; }
+html body:not(.isMac)::-webkit-scrollbar-thumb, html body:not(.isMac) *::-webkit-scrollbar-thumb { border-radius: 99px !important; border: 2px solid transparent; background-clip: padding-box !important; }
+
+/* ---------- Top toolbar ---------- */
+.night-mode #header, .night-mode .toolbar { background: transparent !important; }
+.night-mode a.hitem {
+  border-radius: 99px; padding: 4px 14px !important; transition: background 160ms, color 160ms;
+  color: #a6adc8 !important;
+}
+.night-mode a.hitem:hover { background: #313244 !important; color: #cba6f7 !important; text-decoration: none !important; }
+
+/* ---------- Deck browser ---------- */
+.night-mode #outer { max-width: 920px; margin: 0 auto; }
+.night-mode table#decktree, .night-mode table.deck-list { border-collapse: separate; border-spacing: 0 2px; }
+.night-mode tr.deck td { padding-top: 5px; padding-bottom: 5px; }
+.night-mode tr.deck:hover td { background: #313244; }
+.night-mode tr.deck td:first-child { border-radius: 10px 0 0 10px; }
+.night-mode tr.deck td:last-child { border-radius: 0 10px 10px 0; }
+.night-mode tr.deck.current td { background: rgba(203, 166, 247, .10); }
+.night-mode tr.deck.current td.decktd a.deck { color: #cba6f7; font-weight: 600; }
+.night-mode a.deck { color: #cdd6f4; }
+.night-mode a.deck:hover { color: #b4befe; text-decoration: none; }
+.night-mode .collapse { color: #6c7086 !important; }
+.night-mode th { color: #7f849c; font-weight: 600; letter-spacing: .04em; font-size: .8em; text-transform: uppercase; }
+.night-mode .gears { opacity: .35; filter: invert(.8) sepia(1) hue-rotate(210deg); }
+.night-mode tr.deck:hover .gears { opacity: .9; }
+.night-mode #studiedToday { color: #7f849c; margin-top: 10px; }
+.night-mode #studiedToday span { font-size: .9em; }
+
+/* ---------- Buttons ---------- */
+.night-mode button:not(.btn-close) {
+  border-radius: 10px !important;
+  transition: border-color 140ms, transform 80ms, background 140ms;
+}
+.night-mode button:active { transform: translateY(1px); }
+
+/* ---------- Overview (deck screen) ---------- */
+.night-mode .descfont, .night-mode #overview-desc { color: #a6adc8; }
+.night-mode #study { background: linear-gradient(180deg, #9d5cf5, #8839ef) !important; color: #fff !important; border: none !important; padding: 9px 28px !important; font-weight: 600; box-shadow: 0 6px 18px rgba(136, 57, 239, .35); }
+.night-mode #study:hover { filter: brightness(1.08); }
+
+/* ---------- Reviewer answer buttons (bottom bar) ---------- */
+.night-mode button[data-ease] { min-width: 96px; padding: 7px 14px !important; font-weight: 600; background: #313244 !important; border: 1px solid #45475a !important; }
+.night-mode button[data-ease="1"] { color: #f38ba8 !important; }
+.night-mode button[data-ease="2"] { color: #fab387 !important; }
+.night-mode button[data-ease="3"] { color: #a6e3a1 !important; }
+.night-mode button[data-ease="4"] { color: #89b4fa !important; }
+.night-mode button[data-ease="1"]:hover { border-color: #f38ba8 !important; background: rgba(243, 139, 168, .12) !important; }
+.night-mode button[data-ease="2"]:hover { border-color: #fab387 !important; background: rgba(250, 179, 135, .12) !important; }
+.night-mode button[data-ease="3"]:hover { border-color: #a6e3a1 !important; background: rgba(166, 227, 161, .12) !important; }
+.night-mode button[data-ease="4"]:hover { border-color: #89b4fa !important; background: rgba(137, 180, 250, .12) !important; }
+.night-mode #ansbut { min-width: 220px; background: linear-gradient(180deg, #9d5cf5, #8839ef) !important; color: #fff !important; border: none !important; font-weight: 600; padding: 8px 20px !important; }
+.night-mode .nobold, .night-mode .stattxt { color: #7f849c; }
+.night-mode #outer { border-top-color: #313244 !important; }
+
+/* ---------- Reviewer extras ---------- */
+#ctp-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: #181825; z-index: 9999; }
+#ctp-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #89b4fa, #cba6f7); border-radius: 0 3px 3px 0; transition: width 300ms ease; box-shadow: 0 0 8px rgba(203, 166, 247, .6); }
+#ctp-progress-label { position: fixed; top: 7px; right: 12px; font: 600 11px "JetBrainsMono Nerd Font", monospace; color: #6c7086; z-index: 9999; pointer-events: none; }
+#ctp-flash { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0; }
+#ctp-flash.go { animation: ctpflash 520ms ease-out; }
+@keyframes ctpflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.night-mode .cloze { color: #cba6f7 !important; }
+.night-mode #typeans { background: #181825; color: #cdd6f4; border: 1px solid #45475a; border-radius: 10px; padding: 6px 10px; }
+.night-mode #typeans:focus { border-color: #cba6f7; outline: none; }
+.night-mode hr#answer { border: none; height: 1px; background: linear-gradient(90deg, transparent, #585b70, transparent); }
+
+/* ---------- Dashboard on the deck list ---------- */
+#ctp-dash { width: 860px; max-width: calc(100% - 32px); margin: 22px auto 14px; text-align: left; font-family: "Inter", sans-serif; color: #cdd6f4; }
+#ctp-dash .row { display: flex; gap: 12px; flex-wrap: wrap; }
+#ctp-dash .tile { flex: 1 1 110px; background: #181825; border: 1px solid #313244; border-radius: 14px; padding: 12px 16px; }
+#ctp-dash .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7f849c; font-weight: 600; }
+#ctp-dash .tile .v { font: 700 24px "JetBrainsMono Nerd Font", monospace; margin-top: 4px; }
+#ctp-dash .tile .s { font-size: 12px; color: #7f849c; margin-top: 2px; }
+#ctp-dash .goal { flex: 1.6 1 190px; display: flex; align-items: center; gap: 14px; }
+#ctp-dash .heat { margin-top: 12px; background: #181825; border: 1px solid #313244; border-radius: 14px; padding: 14px 16px 10px; }
+#ctp-dash .heat .head { display: flex; justify-content: space-between; font-size: 12px; color: #7f849c; margin-bottom: 8px; }
+#ctp-dash .heat .head b { color: #cdd6f4; font-weight: 600; }
+#ctp-dash .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); grid-auto-columns: 1fr; gap: 3px; overflow: hidden; }
+#ctp-dash .grid i { width: 100%; height: 12px; border-radius: 3px; background: #313244; display: block; }
+#ctp-dash .grid i.l1 { background: #3d3a63; } #ctp-dash .grid i.l2 { background: #5b5596; }
+#ctp-dash .grid i.l3 { background: #8f7fcf; } #ctp-dash .grid i.l4 { background: #cba6f7; }
+#ctp-dash .grid i.today { outline: 1.5px solid #89b4fa; outline-offset: 1px; }
+#ctp-dash .grid i.pad { visibility: hidden; }
+#ctp-dash .legend { display: flex; gap: 3px; align-items: center; font-size: 11px; color: #6c7086; justify-content: flex-end; margin-top: 8px; }
+#ctp-dash .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+#ctp-dash .wod { margin-top: 12px; background: linear-gradient(135deg, rgba(137,180,250,.10), rgba(203,166,247,.10)); border: 1px solid #313244; border-radius: 14px; padding: 12px 16px; }
+#ctp-dash .wod .w { font-size: 22px; font-weight: 700; color: #cba6f7; }
+#ctp-dash .wod .pos { font-size: 12px; color: #7f849c; margin-left: 6px; }
+#ctp-dash .wod .d { color: #bac2de; margin-top: 2px; }
+#ctp-dash .wod .ex { color: #a6adc8; margin-top: 6px; font-style: italic; font-size: 13px; }
+#ctp-dash .wod .ex span { color: #6c7086; font-style: normal; }
+
+body:has(#ctp-dash) center > table { width: 860px; max-width: calc(100% - 32px); box-sizing: border-box; }

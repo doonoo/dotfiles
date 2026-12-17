@@ -1,0 +1,11 @@
+{
+    "daily_goal": 200,
+    "heatmap_weeks": 52,
+    "show_dashboard": true,
+    "show_word_of_the_day": true,
+    "word_of_the_day_notetype": "A Frequency Dictionary of Spanish+",
+    "progress_bar": true,
+    "answer_flash": true,
+    "ui_font": "Inter",
+    "force_dark_mode": true
+}

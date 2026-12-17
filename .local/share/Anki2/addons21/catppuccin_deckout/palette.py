@@ -1,0 +1,86 @@
+"""Catppuccin Mocha palette, purple/blue accents."""
+
+ROSEWATER = "#f5e0dc"
+MAUVE = "#cba6f7"
+RED = "#f38ba8"
+MAROON = "#eba0ac"
+PEACH = "#fab387"
+YELLOW = "#f9e2af"
+GREEN = "#a6e3a1"
+TEAL = "#94e2d5"
+SKY = "#89dceb"
+SAPPHIRE = "#74c7ec"
+BLUE = "#89b4fa"
+LAVENDER = "#b4befe"
+TEXT = "#cdd6f4"
+SUBTEXT1 = "#bac2de"
+SUBTEXT0 = "#a6adc8"
+OVERLAY2 = "#9399b2"
+OVERLAY1 = "#7f849c"
+OVERLAY0 = "#6c7086"
+SURFACE2 = "#585b70"
+SURFACE1 = "#45475a"
+SURFACE0 = "#313244"
+BASE = "#1e1e2e"
+MANTLE = "#181825"
+CRUST = "#11111b"
+DEEP_MAUVE = "#8839ef"  # for filled buttons with light text
+
+# Anki colour name -> dark-mode value
+ANKI_DARK = {
+    "FG": TEXT,
+    "FG_SUBTLE": OVERLAY2,
+    "FG_DISABLED": OVERLAY0,
+    "FG_FAINT": SURFACE2,
+    "FG_LINK": BLUE,
+    "CANVAS": BASE,
+    "CANVAS_ELEVATED": SURFACE0,
+    "CANVAS_INSET": MANTLE,
+    "CANVAS_OVERLAY": MANTLE,
+    "CANVAS_CODE": CRUST,
+    "CANVAS_GLASS": "rgba(49, 50, 68, 0.55)",
+    "BORDER": SURFACE1,
+    "BORDER_SUBTLE": SURFACE0,
+    "BORDER_STRONG": SURFACE2,
+    "BORDER_FOCUS": MAUVE,
+    "BUTTON_BG": SURFACE0,
+    "BUTTON_GRADIENT_START": SURFACE1,
+    "BUTTON_GRADIENT_END": SURFACE0,
+    "BUTTON_HOVER_BORDER": LAVENDER,
+    "BUTTON_DISABLED": "rgba(49, 50, 68, 0.5)",
+    "BUTTON_PRIMARY_BG": DEEP_MAUVE,
+    "BUTTON_PRIMARY_GRADIENT_START": "#9d5cf5",
+    "BUTTON_PRIMARY_GRADIENT_END": DEEP_MAUVE,
+    "BUTTON_PRIMARY_DISABLED": SURFACE2,
+    "SCROLLBAR_BG": SURFACE1,
+    "SCROLLBAR_BG_HOVER": SURFACE2,
+    "SCROLLBAR_BG_ACTIVE": OVERLAY0,
+    "SHADOW": CRUST,
+    "SHADOW_INSET": CRUST,
+    "SHADOW_SUBTLE": MANTLE,
+    "SHADOW_FOCUS": MAUVE,
+    "ACCENT_CARD": BLUE,
+    "ACCENT_NOTE": GREEN,
+    "ACCENT_DANGER": RED,
+    "FLAG_1": RED,
+    "FLAG_2": PEACH,
+    "FLAG_3": GREEN,
+    "FLAG_4": BLUE,
+    "FLAG_5": MAUVE,
+    "FLAG_6": TEAL,
+    "FLAG_7": LAVENDER,
+    "STATE_NEW": BLUE,
+    "STATE_LEARN": PEACH,
+    "STATE_REVIEW": GREEN,
+    "STATE_BURIED": OVERLAY1,
+    "STATE_SUSPENDED": YELLOW,
+    "STATE_MARKED": MAUVE,
+    "HIGHLIGHT_BG": "rgba(203, 166, 247, 0.35)",
+    "HIGHLIGHT_FG": TEXT,
+    "SELECTED_BG": "rgba(137, 180, 250, 0.35)",
+    "SELECTED_FG": TEXT,
+}
+
+
+def css_var_name(key: str) -> str:
+    return "--" + key.lower().replace("_", "-")
