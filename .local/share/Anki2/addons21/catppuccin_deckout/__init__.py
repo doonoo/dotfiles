@@ -43,7 +43,9 @@ def _theme_css() -> str:
     return css.replace("__VARS__", var_block)
 
 
-THEME_CSS = _theme_css()
+from . import arcade  # noqa: E402
+
+THEME_CSS = _theme_css() + arcade.ARCADE_CSS
 
 _INJECT_JS = """
 (function () {
@@ -302,7 +304,8 @@ def _on_deck_browser(deck_browser, content) -> None:
     if not CFG.get("show_dashboard", True):
         return
     try:
-        content.tree = _dashboard(deck_browser) + content.tree
+        top = arcade.dashboard_html() if CFG.get("arcade", True) else ""
+        content.tree = top + _dashboard(deck_browser) + content.tree
     except Exception as e:  # never break the deck list
         print("catppuccin_deckout dashboard error:", e)
 
@@ -359,3 +362,5 @@ def _on_answer(reviewer, card, ease: int) -> None:
 gui_hooks.state_did_change.append(_on_state_change)
 gui_hooks.reviewer_did_show_question.append(_on_show_question)
 gui_hooks.reviewer_did_answer_card.append(_on_answer)
+
+arcade.setup()

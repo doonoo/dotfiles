@@ -9,4 +9,7 @@
 - `ui_font`: font for menus and buttons (cards keep their own font).
 - `force_dark_mode`: keep Anki in dark mode (the theme is built for it).
 
+- `arcade`: XP, levels, achievements, confetti and the Rapid Recall button.
+- `rapid_recall_seconds`: length of a Rapid Recall sprint (300 = 5 minutes).
+
 Restart Anki after changing these.

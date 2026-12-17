@@ -66,7 +66,7 @@ html body:not(.isMac)::-webkit-scrollbar-thumb, html body:not(.isMac) *::-webkit
 /* ---------- Reviewer extras ---------- */
 #ctp-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: #181825; z-index: 9999; }
 #ctp-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #89b4fa, #cba6f7); border-radius: 0 3px 3px 0; transition: width 300ms ease; box-shadow: 0 0 8px rgba(203, 166, 247, .6); }
-#ctp-progress-label { position: fixed; top: 7px; right: 12px; font: 600 11px "JetBrainsMono Nerd Font", monospace; color: #6c7086; z-index: 9999; pointer-events: none; }
+#ctp-progress-label { position: fixed; bottom: 8px; right: 12px; font: 600 11px "JetBrainsMono Nerd Font", monospace; color: #6c7086; z-index: 9999; pointer-events: none; }
 #ctp-flash { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0; }
 #ctp-flash.go { animation: ctpflash 520ms ease-out; }
 @keyframes ctpflash { 0% { opacity: 1; } 100% { opacity: 0; } }

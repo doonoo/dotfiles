@@ -11,8 +11,18 @@ Add-ons from AnkiWeb (install with Tools > Add-ons > Get Add-ons, paste the code
 | 385888438  | Edit Field During Review (Cloze)| Ctrl+Click a card's text to fix it mid-review |
 | 1933645497 | Fill the blanks                 | Type answers into cloze gaps |
 | 24411424   | Customize Keyboard Shortcuts    | Rebind Anki shortcuts |
+| 1237336370 | Speed Streak                    | Per-card timers, streak orb, sound effects (Inline Side Pane) |
+| 1255432496 | Memory Forest                   | Pixel forest that grows from your reviews (its heatmap turned off) |
+| 1722658993 | Puppy Reinforcement             | A puppy and a cheer every ~12 cards |
 
-Skipped on purpose: FSRS Helper (759844606) pings a third-party research server
+Built in here (`arcade.py`): XP & levels from the review log, 15 achievements,
+confetti, and **Rapid Recall** - a 5-minute sprint (Shift+R on the deck list or a
+deck page) with points, combos, speed bonus and a personal best
+(`user_files/arcade.json`).
+
+Skipped on purpose: Anki Killstreaks (account server code), Cristal Memoria
+(online service, Discord/iPhone links).
+ FSRS Helper (759844606) pings a third-party research server
 on every start and invites you to upload your collection; Anki has load balancing
 and easy days built in now.
 

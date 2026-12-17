@@ -7,5 +7,7 @@
     "progress_bar": true,
     "answer_flash": true,
     "ui_font": "Inter",
-    "force_dark_mode": true
+    "force_dark_mode": true,
+    "arcade": true,
+    "rapid_recall_seconds": 300
 }
