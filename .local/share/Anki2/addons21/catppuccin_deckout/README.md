@@ -20,6 +20,13 @@ confetti, and **Rapid Recall** - a 5-minute sprint (Shift+R on the deck list or 
 deck page) with points, combos, speed bonus and a personal best
 (`user_files/arcade.json`).
 
+Perk Shop (`shop.py`, Shift+S or the Shop button): coins come from sprints
+(1 per 10 points, +25 for a personal best), the daily goal (+20 once a day) and
+achievements (+30). One-run perks: Extra Time, Combo Shield, Double Points,
+Head Start, Time Freeze (Shift+F during a sprint), Speed Demon. Colour themes
+(Ocean, Aurora, Ember, Galaxy) are kept once bought. Perks never change Anki's
+scheduling. You start with 100 coins.
+
 Skipped on purpose: Anki Killstreaks (account server code), Cristal Memoria
 (online service, Discord/iPhone links).
  FSRS Helper (759844606) pings a third-party research server

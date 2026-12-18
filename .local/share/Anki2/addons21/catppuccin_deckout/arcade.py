@@ -19,6 +19,7 @@ from aqt.qt import QTimer
 from aqt.utils import tooltip
 
 from . import palette as P
+from . import shop
 
 ADDON_DIR = os.path.dirname(__file__)
 STORE = os.path.join(ADDON_DIR, "user_files", "arcade.json")
@@ -50,17 +51,16 @@ E = {
 
 
 def _load() -> dict:
-    try:
-        with open(STORE, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {"best": 0, "best_combo": 0, "sprints": 0, "history": []}
+    return shop.load()
 
 
-def _save(data: dict) -> None:
+def _save_unused(data: dict) -> None:
     os.makedirs(os.path.dirname(STORE), exist_ok=True)
     with open(STORE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
+
+
+_save = shop.save
 
 
 # ------------------------------------------------------------------ XP & levels
@@ -161,7 +161,12 @@ def dashboard_html() -> str:
         f'<span class="ach{" on" if got else ""}" title="{html.escape(name)}: {html.escape(how)}">{icon}</span>'
         for icon, name, how, got in ach
     )
-    return f"""
+    armed = [shop.PERKS[k] for k in a.get("armed", []) if k in shop.PERKS]
+    armed_html = (
+        "ready: " + " ".join(f'<span title="{html.escape(n)}">{i}</span>' for i, n, _h, _p in armed)
+        if armed else "no perks ready"
+    )
+    return f"""<style>{shop.theme_css()}</style>
 <div id="ctp-arcade">
   <div class="lvl">
     <div class="badge" style="border-color:{rcol};color:{rcol}">{lvl}</div>
@@ -171,11 +176,13 @@ def dashboard_html() -> str:
       <div class="next">{need - into:,} XP to level {lvl + 1}</div>
     </div>
   </div>
-  <a class="rr" href="#" onclick="pycmd('ctp:rapid');return false;" title="5-minute sprint on {html.escape(deck)}">
+  <div class="rr">
     <div class="rrtitle">{E["bolt"]} Rapid Recall</div>
     <div class="rrsub">{SPRINT_SECONDS // 60} min sprint · {html.escape(deck)} · Shift+R</div>
-    <div class="rrbest">best {a.get("best", 0):,} pts</div>
-  </a>
+    <div class="rrmeta"><span class="rrbest">best {a.get("best", 0):,} pts</span><span class="rrcoins">{shop.COIN} {a.get("coins", 0):,}</span></div>
+    <div class="rrperks">{armed_html}</div>
+    <div class="rrbtns"><button class="go" onclick="pycmd('ctp:rapid')">Start</button><button class="sh" onclick="pycmd('ctp:shop')">\U0001f6d2 Shop · Shift+S</button></div>
+  </div>
   <div class="achs"><div class="k">Achievements · {earned}/{len(ach)}</div><div class="row">{badges}</div></div>
 </div>"""
 
@@ -189,13 +196,20 @@ ARCADE_CSS = """
 #ctp-arcade .rank { display: flex; justify-content: space-between; font-size: 14px; }
 #ctp-arcade .rank span { color: #7f849c; font: 600 12px "JetBrainsMono Nerd Font", monospace; }
 #ctp-arcade .xpbar { height: 8px; background: #313244; border-radius: 99px; margin: 7px 0 5px; overflow: hidden; }
-#ctp-arcade .xpbar div { height: 100%; background: linear-gradient(90deg, #89b4fa, #cba6f7); border-radius: 99px; box-shadow: 0 0 10px rgba(203,166,247,.6); }
+#ctp-arcade .xpbar div { height: 100%; background: linear-gradient(90deg, var(--ctp-a, #89b4fa), var(--ctp-b, #cba6f7)); border-radius: 99px; box-shadow: 0 0 10px rgba(203,166,247,.6); }
 #ctp-arcade .next { font-size: 11px; color: #7f849c; }
-#ctp-arcade .rr { grid-row: span 2; display: flex; flex-direction: column; justify-content: center; text-decoration: none; border-radius: 14px; padding: 16px 18px; color: #fff; background: linear-gradient(135deg, #8839ef 0%, #5b5fc7 55%, #1e66f5 100%); box-shadow: 0 8px 26px rgba(136,57,239,.35); transition: transform 120ms, box-shadow 120ms; }
+#ctp-arcade .rr { grid-row: span 2; display: flex; flex-direction: column; justify-content: center; border-radius: 14px; padding: 16px 18px; color: #fff; background: linear-gradient(135deg, #8839ef 0%, #5b5fc7 55%, #1e66f5 100%); box-shadow: 0 8px 26px rgba(136,57,239,.35); transition: transform 120ms, box-shadow 120ms; }
 #ctp-arcade .rr:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(136,57,239,.5); }
 #ctp-arcade .rrtitle { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
 #ctp-arcade .rrsub { font-size: 13px; opacity: .85; margin-top: 2px; }
-#ctp-arcade .rrbest { margin-top: 10px; font: 700 13px "JetBrainsMono Nerd Font", monospace; background: rgba(17,17,27,.35); align-self: flex-start; padding: 3px 10px; border-radius: 99px; }
+#ctp-arcade .rrmeta { display: flex; gap: 6px; margin-top: 10px; }
+#ctp-arcade .rrcoins { font: 700 13px "JetBrainsMono Nerd Font", monospace; background: rgba(17,17,27,.35); padding: 3px 10px; border-radius: 99px; color: #f9e2af; }
+#ctp-arcade .rrperks { font-size: 12px; opacity: .9; margin-top: 8px; } #ctp-arcade .rrperks span { font-size: 15px; }
+#ctp-arcade .rrbtns { display: flex; gap: 8px; margin-top: 10px; }
+#ctp-arcade .rrbtns button { margin: 0; flex: 1; padding: 7px 10px !important; font-weight: 700; cursor: pointer; border-radius: 10px !important; }
+#ctp-arcade .rrbtns .go { background: #fff !important; color: #5b2bbf !important; border: none !important; }
+#ctp-arcade .rrbtns .sh { background: rgba(17,17,27,.35) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important; }
+#ctp-arcade .rrbest { margin-top: 0; font: 700 13px "JetBrainsMono Nerd Font", monospace; background: rgba(17,17,27,.35); align-self: flex-start; padding: 3px 10px; border-radius: 99px; }
 #ctp-arcade .achs .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7f849c; font-weight: 600; margin-bottom: 6px; }
 #ctp-arcade .achs .row { display: flex; flex-wrap: wrap; gap: 5px; }
 #ctp-arcade .ach { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #11111b; font-size: 16px; filter: grayscale(1); opacity: .28; cursor: default; }
@@ -206,7 +220,8 @@ ARCADE_CSS = """
 #ctp-hud .t { color: #89b4fa; min-width: 48px; } #ctp-hud .t.low { color: #f38ba8; animation: ctppulse 1s infinite; }
 #ctp-hud .s { color: #cba6f7; } #ctp-hud .c { color: #fab387; }
 #ctp-hud .bar { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: #313244; overflow: hidden; }
-#ctp-hud .bar div { height: 100%; background: linear-gradient(90deg, #89b4fa, #cba6f7); }
+#ctp-hud .bar div { height: 100%; background: linear-gradient(90deg, var(--ctp-a, #89b4fa), var(--ctp-b, #cba6f7)); }
+#ctp-hud .p { font-size: 13px; letter-spacing: 2px; } #ctp-hud .t.fz { color: #89dceb; }
 @keyframes ctppulse { 50% { opacity: .45; } }
 .ctp-pop { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 10001; pointer-events: none; font: 800 20px "JetBrainsMono Nerd Font", monospace; animation: ctppop 900ms ease-out forwards; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
 @keyframes ctppop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -40px) scale(1); } }
@@ -223,14 +238,15 @@ ARCADE_CSS = """
 #ctp-results .grid b { display: block; font: 700 18px "JetBrainsMono Nerd Font", monospace; color: #cdd6f4; }
 #ctp-results .grid span { font-size: 11px; color: #7f849c; text-transform: uppercase; letter-spacing: .06em; }
 #ctp-results button { margin: 0 6px; padding: 9px 18px !important; border-radius: 10px !important; font-weight: 700; cursor: pointer; border: 1px solid #45475a !important; background: #313244 !important; color: #cdd6f4 !important; }
+#ctp-results .coinsw { color: #f9e2af; font: 700 15px "JetBrainsMono Nerd Font", monospace; margin-top: -6px; margin-bottom: 4px; }
 #ctp-results button.p { background: linear-gradient(180deg, #9d5cf5, #8839ef) !important; border: none !important; color: #fff !important; }
-"""
+""" + shop.SHOP_CSS
 
 CONFETTI_JS = """
 window.ctpConfetti = function (n) {
   var c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10004';
   c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
-  var x = c.getContext('2d'), cols = ['#cba6f7', '#89b4fa', '#b4befe', '#a6e3a1', '#f9e2af', '#fab387', '#94e2d5'], ps = [];
+  var x = c.getContext('2d'), cols = window.ctpCols || ['#cba6f7', '#89b4fa', '#b4befe', '#a6e3a1', '#f9e2af', '#fab387', '#94e2d5'], ps = [];
   for (var i = 0; i < (n || 160); i++) ps.push({x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight / 3,
     vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 4, s: 4 + Math.random() * 6, r: Math.random() * 6,
     vr: (Math.random() - .5) * .3, c: cols[i % cols.length]});
@@ -258,6 +274,8 @@ def _ensure_helpers() -> None:
         "if(!window.ctpConfetti){" + CONFETTI_JS + "}"
         "if(!document.getElementById('ctp-arcade-css')){var s=document.createElement('style');"
         "s.id='ctp-arcade-css';s.textContent=" + json.dumps(ARCADE_CSS) + ";document.head.appendChild(s);}"
+        "var v=document.getElementById('ctp-theme-vars');if(!v){v=document.createElement('style');v.id='ctp-theme-vars';document.head.appendChild(v);}"
+        f"v.textContent={json.dumps(shop.theme_css())};window.ctpCols={json.dumps(shop.confetti_colors())};"
     )
 
 
@@ -328,7 +346,15 @@ def _on_answer(reviewer, card, ease: int) -> None:
     goal = int(CFG.get("daily_goal", 200))
     if not _state["goal_done"] and _reviews_today() >= goal:
         _state["goal_done"] = True
-        _toast(f"{E['target']} Daily goal reached!", f"{goal} reviews today")
+        d = shop.load()
+        today = datetime.date.today().isoformat()
+        extra = ""
+        if d.get("goal_coin_day") != today:
+            d["goal_coin_day"] = today
+            shop.save(d)
+            shop.add_coins(20, "daily goal")
+            extra = f" · +20 {shop.COIN}"
+        _toast(f"{E['target']} Daily goal reached!", f"{goal} reviews today{extra}")
     # achievements are a little heavier to compute: check every 10 answers
     _answers_since_check["n"] += 1
     if _answers_since_check["n"] >= 10:
@@ -342,7 +368,8 @@ def _check_achievements() -> None:
     now = {n: (i, how) for i, n, how, got in achievements() if got}
     for name in now.keys() - _state["earned"]:
         icon, how = now[name]
-        _toast(f"{icon} Achievement: {name}", how)
+        shop.add_coins(30, f"achievement: {name}")
+        _toast(f"{icon} Achievement: {name}", f"{how} · +30 {shop.COIN}")
     _state["earned"] = set(now)
 
 
@@ -358,11 +385,19 @@ def start_sprint() -> None:
     if not any(mw.col.sched.counts()):
         tooltip(f"Nothing due in {mw.col.decks.name(mw.col.decks.get_current_id())} right now. Pick another deck.")
         return
+    perks = set(shop.take_armed())
+    total = SPRINT_SECONDS + (60 if "extra_time" in perks else 0)
+    now = time.time()
     _sprint.clear()
-    _sprint.update(active=True, end=time.time() + SPRINT_SECONDS, answered=0, correct=0,
-                   combo=0, best_combo=0, score=0, deck=mw.col.decks.name(mw.col.decks.get_current_id()))
+    _sprint.update(active=True, start=now, end=now + total, total=total, answered=0, correct=0,
+                   combo=5 if "head_start" in perks else 0, best_combo=0, score=0,
+                   deck=mw.col.decks.name(mw.col.decks.get_current_id()),
+                   perks=perks, shield=("shield" in perks), freeze=("freeze" in perks), frozen_until=0.0)
     _timer.start(500)
     mw.moveToState("review")
+    if perks:
+        names = ", ".join(shop.PERKS[p][1] for p in shop.PERKS if p in perks)
+        QTimer.singleShot(600, lambda: _toast(f"{E['bolt']} Perks active", names, confetti=False))
 
 
 def _sprint_answer(card, ease: int) -> None:
@@ -373,12 +408,18 @@ def _sprint_answer(card, ease: int) -> None:
         s["correct"] += 1
         s["combo"] += 1
         s["best_combo"] = max(s["best_combo"], s["combo"])
+    elif s.get("shield") and s["combo"] > 0:
+        s["shield"] = False
+        _toast("\U0001f6e1\ufe0f Combo Shield!", f"your x{s['combo']} combo is safe", confetti=False)
     else:
         s["combo"] = 0
     base = {1: 0, 2: 6, 3: 10, 4: 12}[ease]
     mult = 1 + 0.1 * min(s["combo"], 30)
-    speed = 10 if secs < 4 else 5 if secs < 8 else 0
+    fast, ok = (6, 10) if "speed" in s.get("perks", ()) else (4, 8)
+    speed = 10 if secs < fast else 5 if secs < ok else 0
     pts = int(base * mult + (speed if ease > 1 else 0))
+    if "double" in s.get("perks", ()) and time.time() - s["start"] < 60:
+        pts *= 2
     s["score"] += pts
     label = f"+{pts}"
     if s["combo"] >= 5:
@@ -396,16 +437,44 @@ def _draw_hud() -> None:
     _js(
         "var h=document.getElementById('ctp-hud');"
         "if(!h){h=document.createElement('div');h.id='ctp-hud';"
-        "h.innerHTML='<span class=t></span><span class=s></span><span class=c></span><div class=bar><div></div></div>';"
+        "h.innerHTML='<span class=t></span><span class=s></span><span class=c></span><span class=p></span><div class=bar><div></div></div>';"
         "document.body.appendChild(h);}"
-        f"window.ctpEnd=Date.now()+{int(left * 1000)};window.ctpTotal={SPRINT_SECONDS * 1000};"
+        f"window.ctpEnd=Date.now()+{int(left * 1000)};window.ctpTotal={int(s['total'] * 1000)};"
+        f"window.ctpFrozen=Date.now()+{int(max(0, s.get('frozen_until', 0) - time.time()) * 1000)};"
+        f"h.querySelector('.p').textContent={json.dumps(_hud_perks())};"
         f"h.querySelector('.s').textContent={json.dumps(f'{s['score']:,} pts')};"
         f"h.querySelector('.c').textContent={json.dumps(f'x{s['combo']} combo' if s['combo'] else '')};"
         "if(!window.ctpTick){window.ctpTick=setInterval(function(){var h=document.getElementById('ctp-hud');if(!h)return;"
-        "var l=Math.max(0,window.ctpEnd-Date.now()),m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);"
-        "var t=h.querySelector('.t');t.textContent=m+':'+(sec<10?'0':'')+sec;t.className='t'+(l<30000?' low':'');"
+        "var now=Date.now(),fz=now<window.ctpFrozen,l=Math.max(0,window.ctpEnd-Math.max(now,window.ctpFrozen)),m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);"
+        "var t=h.querySelector('.t');t.textContent=(fz?'\\u2744 ':'')+m+':'+(sec<10?'0':'')+sec;t.className='t'+(fz?' fz':(l<30000?' low':''));"
         "h.querySelector('.bar div').style.width=(l/window.ctpTotal*100)+'%';},200);}"
     )
+
+
+def _hud_perks() -> str:
+    s = _sprint
+    out = []
+    if s.get("shield"):
+        out.append(shop.PERKS["shield"][0])
+    if s.get("freeze"):
+        out.append(shop.PERKS["freeze"][0])
+    if "double" in s.get("perks", ()) and time.time() - s.get("start", 0) < 60:
+        out.append("x2")
+    return " ".join(out)
+
+
+def use_freeze() -> None:
+    s = _sprint
+    if not s.get("active") or mw.state != "review":
+        return
+    if not s.get("freeze"):
+        tooltip("No Time Freeze for this sprint. Buy one in the Perk Shop.")
+        return
+    s["freeze"] = False
+    s["end"] += 15
+    s["frozen_until"] = time.time() + 15
+    _draw_hud()
+    _toast("\u2744\ufe0f Time Freeze!", "clock paused for 15 seconds", confetti=False)
 
 
 def _tick() -> None:
@@ -438,18 +507,20 @@ def _end_sprint(show: bool) -> None:
         "score": s["score"], "cards": s["answered"], "correct": s["correct"], "combo": s["best_combo"]})
     data["history"] = data["history"][-200:]
     _save(data)
+    coins = shop.add_coins(s["score"] // 10 + (25 if pb else 0), "rapid recall")
     if not show:
-        tooltip(f"Rapid Recall ended: {s['score']:,} pts" + (" · new best!" if pb else ""))
+        tooltip(f"Rapid Recall ended: {s['score']:,} pts · +{coins} coins" + (" · new best!" if pb else ""))
         return
     acc = round(s["correct"] / s["answered"] * 100)
     box = (
         f"<div class=box><h2>{E['bolt']} Time's up!</h2>"
-        f"<div class=big>{s['score']:,}</div>"
+        f"<div class=big>{s['score']:,}</div><div class=coinsw>+{coins} {shop.COIN}</div>"
         + (f"<div class=pb>{E['trophy']} New personal best!</div>" if pb else f"<div style='color:#7f849c'>best {data['best']:,}</div>")
         + f"<div class=grid><div><b>{s['answered']}</b><span>cards</span></div>"
         f"<div><b>{acc}%</b><span>correct</span></div><div><b>x{s['best_combo']}</b><span>best combo</span></div>"
-        f"<div><b>{s['answered'] / (SPRINT_SECONDS / 60):.1f}</b><span>per min</span></div></div>"
+        f"<div><b>{s['answered'] / (s['total'] / 60):.1f}</b><span>per min</span></div></div>"
         "<button class=p onclick=\"pycmd('ctp:rapid')\">Go again</button>"
+        "<button onclick=\"pycmd('ctp:shop')\">\U0001f6d2 Shop</button>"
         "<button onclick=\"document.getElementById('ctp-results').remove()\">Keep studying</button>"
         "<button onclick=\"pycmd('ctp:decks')\">Decks</button></div>"
     )
@@ -469,6 +540,27 @@ def _on_js_message(handled, message, context):
     if message == "ctp:decks":
         mw.moveToState("deckBrowser")
         return True, None
+    if message.startswith("ctp:"):
+        web = mw.reviewer.web if mw.state == "review" else mw.web
+        if message == "ctp:shop":
+            if mw.state == "review":
+                _ensure_helpers()
+            shop.show_shop(web)
+        elif message.startswith("ctp:buy:"):
+            shop.show_shop(web, shop.buy(message.split(":", 2)[2]))
+            if mw.state == "review":
+                _ensure_helpers()  # new theme colours apply straight away
+        elif message.startswith("ctp:refund:"):
+            shop.show_shop(web, shop.refund(message.split(":", 2)[2]))
+        elif message == "ctp:shopclose":
+            shop.close_shop(web)
+            if mw.state == "deckBrowser":
+                mw.deckBrowser.refresh()
+            elif mw.state == "overview":
+                mw.overview.refresh()
+        else:
+            return handled
+        return True, None
     return handled
 
 
@@ -480,7 +572,8 @@ def _on_overview(overview, content) -> None:
         f"<div style='margin-top:18px'><button id='ctp-rr-btn' onclick=\"pycmd('ctp:rapid')\" "
         "style='background:linear-gradient(135deg,#8839ef,#1e66f5)!important;color:#fff!important;border:none!important;"
         "padding:9px 26px!important;font-weight:700;box-shadow:0 6px 18px rgba(136,57,239,.35)'>"
-        f"{E['bolt']} Rapid Recall · {SPRINT_SECONDS // 60} min</button></div>"
+        f"{E['bolt']} Rapid Recall · {SPRINT_SECONDS // 60} min</button>"
+        f"<button onclick=\"pycmd('ctp:shop')\" style='margin-left:8px'>\U0001f6d2 Shop · {shop.COIN} {shop.load()['coins']:,}</button></div>"
     )
 
 
@@ -497,6 +590,12 @@ def setup() -> None:
     sc = QShortcut(QKeySequence("Shift+R"), mw)
     sc.activated.connect(_shortcut_pressed)
     mw._ctp_rapid_shortcut = sc
+    fz = QShortcut(QKeySequence("Shift+F"), mw)
+    fz.activated.connect(use_freeze)
+    mw._ctp_freeze_shortcut = fz
+    sh = QShortcut(QKeySequence("Shift+S"), mw)
+    sh.activated.connect(lambda: shop.show_shop(mw.web) if mw.state in ("deckBrowser", "overview") else None)
+    mw._ctp_shop_shortcut = sh
     gui_hooks.state_did_change.append(_on_state_change)
     gui_hooks.reviewer_did_show_question.append(_on_show_question)
     gui_hooks.reviewer_did_answer_card.append(_on_answer)
