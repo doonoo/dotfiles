@@ -33,6 +33,27 @@ Skipped on purpose: Anki Killstreaks (account server code), Cristal Memoria
 on every start and invites you to upload your collection; Anki has load balancing
 and easy days built in now.
 
+## Deck presets
+
+Kept in Anki's collection (not in this folder), so they're written down here.
+Set them in a deck's Options (gear icon). One preset per subject:
+
+| Preset                          | New/day | Decks |
+|---------------------------------|---------|-------|
+| Network+ · Exam                 | 8       | CompTIA Network+ N10-009 |
+| Network+ · Extra                | 3       | Network+ N10-009 COMPLETE, Network+ N10-009 review |
+| Spanish · Sentences             | 5       | Spanish Sentence Mining |
+| Spanish · Grammar               | 4       | Spanish Grammar |
+| Spanish · Vocab                 | 3       | Español, Frequency Dictionary v2, Core 1000, Cheat Sheet |
+| Mechanics                       | 3       | Automotive Mechanic, Foundational Maintenance, Starter Systems, Tools Mastery |
+| Chinese                         | 5       | Chinese Beginner (Simplified) |
+| Chinese · Traditional (paused)  | 0       | Chinese Beginner (Traditional), paused until Simplified is going well |
+
+The limit counts per top-level deck, so about 52 new cards a day in total.
+All presets (except Default) share: learning steps 1m 10m, relearn 10m,
+reviews/day 9999, bury new/review/interday siblings, leech = tag only,
+desired retention 90% (Network+ 92%).
+
 Edit Field During Review needs `{{edit:Field}}` in card templates; that was set up
 on 2026-12-17 for content fields only (backup of the old templates in
 ~/Documents/anki-backups/).
