@@ -1,0 +1,37 @@
+
+  YAZI CHEAT SHEET                              (arrows scroll, q closes)
+
+  MOVE
+    Up / Down          move               Left      up one folder
+    Right or Enter     open / go in       H / L     back / forward
+    gg / G             top / bottom       .         show hidden files
+
+  JUMP
+    g h  home          g d  Downloads     g D  Documents    g p  Pictures
+    g v  Videos        g m  Music         g P  Projects     g c  .config
+    g t  trash         Z    folders you use often
+    z    find by fuzzy name
+
+  FIND
+    f    filter this folder               /    find by name, n = next
+    s    search names in subfolders       S    search inside files
+    Esc  clear
+
+  FILES
+    Space  select      Ctrl+A  select all
+    y  copy            x  cut             p  paste
+    r  rename          a  new file        (end the name with / for a folder)
+    d  move to trash   D  DELETE FOREVER
+    O  open with...    C  compress        c m  permissions
+    c c  copy the file's path
+
+  VIEW
+    T  big preview     J / K  scroll the preview     Tab  file details
+    , m  sort by date  , s    by size                , n  by name
+
+  MORE
+    t t  new tab       1-9  switch tab    M  USB drives
+    E    open this folder in Dolphin      !  terminal here
+    q    quit (your shell moves to this folder)     Q  quit, stay put
+    F1   every key     F2   this page
+

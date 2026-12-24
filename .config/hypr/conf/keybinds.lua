@@ -18,6 +18,7 @@ end
 bind(mod .. " + Q",            d.exec_cmd(terminal),    "Terminal")
 bind(mod .. " + RETURN",       d.exec_cmd(terminal),    "Terminal")
 bind(mod .. " + E",            d.exec_cmd(fileManager), "File manager")
+bind(mod .. " + SHIFT + E",    d.exec_cmd("kitty --class yazi-float yazi"), "File manager in a terminal (yazi)")
 bind(mod .. " + B",            d.exec_cmd(browser),     "Browser")
 bind(mod .. " + R",            d.exec_cmd(launcher),    "App launcher")
 bind(mod .. " + SPACE",        d.exec_cmd(launcher),    "App launcher")

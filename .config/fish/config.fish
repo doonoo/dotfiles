@@ -39,7 +39,6 @@ if status is-interactive
     abbr -a in   'paru -S'
     abbr -a un   'paru -Rns'
     abbr -a snaps 'snapper -c root list'
-    abbr -a y    'yazi'
 
     # Dotfiles (bare repo in ~/.dotfiles)
     alias dot 'git --git-dir=$HOME/.dotfiles --work-tree=$HOME'

@@ -1,0 +1,91 @@
+# Extra keys on top of yazi's defaults (press F1 in yazi for the full list).
+
+[[mgr.prepend_keymap]]
+on   = "<F2>"
+run  = 'shell --block "less -R ~/.config/yazi/cheatsheet.txt"'
+desc = "Cheat sheet"
+
+[[mgr.prepend_keymap]]
+on   = "l"
+run  = 'plugin smart-enter'
+desc = "Open file / go into folder"
+
+[[mgr.prepend_keymap]]
+on   = "<Right>"
+run  = 'plugin smart-enter'
+desc = "Open file / go into folder"
+
+[[mgr.prepend_keymap]]
+on   = "<Enter>"
+run  = 'plugin smart-enter'
+desc = "Open file / go into folder"
+
+[[mgr.prepend_keymap]]
+on   = "E"
+run  = 'shell --orphan "dolphin ."'
+desc = "Open this folder in Dolphin"
+
+[[mgr.prepend_keymap]]
+on   = "!"
+run  = 'shell --block fish'
+desc = "Terminal here (type exit to come back)"
+
+[[mgr.prepend_keymap]]
+on   = "F"
+run  = 'plugin smart-filter'
+desc = "Filter as you type, jumping into folders"
+
+[[mgr.prepend_keymap]]
+on   = "T"
+run  = 'plugin toggle-pane max-preview'
+desc = "Big preview on/off"
+
+[[mgr.prepend_keymap]]
+on   = "C"
+run  = 'shell --block "~/.config/yazi/compress.sh %s"'
+desc = "Compress into zip / 7z / tar.gz"
+
+[[mgr.prepend_keymap]]
+on   = "M"
+run  = 'plugin mount'
+desc = "USB sticks and drives"
+
+[[mgr.prepend_keymap]]
+on   = [ "c", "m" ]
+run  = 'plugin chmod'
+desc = "Change permissions"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "D" ]
+run  = 'cd ~/Documents'
+desc = "Go to Documents"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "p" ]
+run  = 'cd ~/Pictures'
+desc = "Go to Pictures"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "v" ]
+run  = 'cd ~/Videos'
+desc = "Go to Videos"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "m" ]
+run  = 'cd ~/Music'
+desc = "Go to Music"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "P" ]
+run  = 'cd ~/Projects'
+desc = "Go to Projects"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+run  = 'cd ~/Documents/setup'
+desc = "Go to setup scripts"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "/" ]
+run  = 'cd /'
+desc = "Go to the top of the system"

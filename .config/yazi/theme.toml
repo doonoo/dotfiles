@@ -1,0 +1,15 @@
+# Catppuccin Mocha with purple/blue instead of pink (see flavors/mocha-purple.yazi)
+[flavor]
+dark  = "mocha-purple"
+light = "mocha-purple"
+
+[mgr]
+border_style = { fg = "#585b70" }
+
+[git]
+untracked = { fg = "#89b4fa" }
+unstaged  = { fg = "#f9e2af" }
+staged    = { fg = "#a6e3a1" }
+added     = { fg = "#a6e3a1" }
+deleted   = { fg = "#f38ba8" }
+ignored   = { fg = "#6c7086" }
