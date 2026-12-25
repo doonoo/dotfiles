@@ -39,6 +39,8 @@ if status is-interactive
     abbr -a in   'paru -S'
     abbr -a un   'paru -Rns'
     abbr -a snaps 'snapper -c root list'
+    abbr -a v    'nvim'
+    command -q nvim; and set -gx EDITOR nvim   # programs that open an editor use Neovim
 
     # Dotfiles (bare repo in ~/.dotfiles)
     alias dot 'git --git-dir=$HOME/.dotfiles --work-tree=$HOME'

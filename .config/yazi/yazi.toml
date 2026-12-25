@@ -12,7 +12,7 @@ image_quality = 85
 
 [opener]
 edit = [
-	{ run = "${EDITOR:-nano} %s", desc = "Edit in the terminal", block = true, for = "unix" },
+	{ run = "$(command -v nvim || command -v nano) %s", desc = "Edit in the terminal", block = true, for = "unix" },
 ]
 image = [
 	{ run = "loupe %s", desc = "Image viewer", orphan = true, for = "linux" },
