@@ -3,7 +3,6 @@
     {
       "context": "Chat",
       "bindings": {
-        "ctrl+alt+g": "command:orca-agent-view",
         "ctrl+alt+s": "command:sidebar"
       }
     }
