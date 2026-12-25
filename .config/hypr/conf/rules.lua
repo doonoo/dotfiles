@@ -38,6 +38,9 @@ hl.layer_rule({ match = { namespace = "swayosd" },             blur = true, igno
 -- Floating btop (SUPER + SHIFT + B)
 hl.window_rule({ match = { class = "^(btop-float)$" }, float = true, center = true, size = "1100 700" })
 
+-- Floating cava audio visualizer (SUPER + SHIFT + M)
+hl.window_rule({ match = { class = "^(cava-float)$" }, float = true, center = true, size = "960 320" })
+
 -- Floating yazi (SUPER + SHIFT + E)
 hl.window_rule({ match = { class = "^(yazi-float)$" }, float = true, center = true, size = "1400 800" })
 

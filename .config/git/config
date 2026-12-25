@@ -1,0 +1,27 @@
+# Git defaults + Catppuccin Mocha (purple/blue) theme for delta
+[init]
+    defaultBranch = main
+[diff]
+    colorMoved = default
+[merge]
+    conflictStyle = zdiff3
+[delta]
+    navigate = true
+    side-by-side = true
+    line-numbers = true
+    syntax-theme = "Catppuccin Mocha"
+    minus-style = syntax "#3b2333"
+    minus-emph-style = syntax "#5c2d42"
+    plus-style = syntax "#233734"
+    plus-emph-style = syntax "#2f5349"
+    line-numbers-minus-style = "#f38ba8"
+    line-numbers-plus-style = "#a6e3a1"
+    line-numbers-zero-style = "#6c7086"
+    line-numbers-left-style = "#45475a"
+    line-numbers-right-style = "#45475a"
+    file-style = bold "#cba6f7"
+    file-decoration-style = "#45475a" ul
+    hunk-header-style = file line-number syntax
+    hunk-header-decoration-style = "#89b4fa" box
+    hunk-header-file-style = "#b4befe"
+    hunk-header-line-number-style = "#89b4fa"

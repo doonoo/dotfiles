@@ -28,6 +28,8 @@ if status is-interactive
     alias la  'eza -la --icons=auto --group-directories-first --git --time-style=relative'
     alias lt  'eza --tree --level=2 --icons=auto'
     alias cat 'bat --paging=never --style=plain'
+    command -q duf;  and alias df 'duf'
+    command -q dust; and alias du 'dust'
     abbr -a .. 'cd ..'
     abbr -a ... 'cd ../..'
 
@@ -38,6 +40,7 @@ if status is-interactive
     abbr -a ag   'agy'
     abbr -a agc  'agy -c'
     abbr -a agv  'agy agentview'
+    abbr -a lg   'lazygit'
     abbr -a up   'paru -Syu'
     abbr -a in   'paru -S'
     abbr -a un   'paru -Rns'
@@ -62,6 +65,8 @@ if status is-interactive
 --color=fg:#cdd6f4,header:#89b4fa,info:#cba6f7,pointer:#cba6f7 \
 --color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#89b4fa \
 --color=selected-bg:#45475a,border:#6c7086"
+    set -gx FZF_CTRL_T_OPTS "--preview 'bat --color=always --style=numbers --line-range=:200 {} 2>/dev/null || eza --tree --level=2 --icons=auto --color=always {}'"
+    set -gx FZF_ALT_C_OPTS  "--preview 'eza --tree --level=2 --icons=auto --color=always {}'"
     command -q fzf;      and fzf --fish | source
     command -q zoxide;   and zoxide init fish --cmd cd | source   # `cd` learns your favorite folders
     command -q starship; and starship init fish | source

@@ -46,8 +46,8 @@ Everything shares one theme, and every shortcut is searchable with <kbd>SUPER</k
 | Bar | Waybar, with a different set of pills on each monitor | [`waybar/`](../.config/waybar) |
 | Launcher and menus | rofi: apps, windows, emoji, calculator, clipboard | [`rofi/`](../.config/rofi) |
 | Workspace overview, wallpaper picker | Quickshell | [`quickshell/`](../.config/quickshell) |
-| Notifications, volume pop-up | swaync, SwayOSD | [`swaync/`](../.config/swaync) · [`swayosd/`](../.config/swayosd) |
-| Lock, idle, power menu | hyprlock, hypridle, wlogout | [`hypr/`](../.config/hypr) · [`wlogout/`](../.config/wlogout) |
+| Notifications, volume pop-up | swaync (Control Center + quick toggles), themed SwayOSD | [`swaync/`](../.config/swaync) · [`swayosd/`](../.config/swayosd) |
+| Lock, idle, power menu | hyprlock (weather, layout & Now Playing), hypridle, wlogout | [`hypr/`](../.config/hypr) · [`wlogout/`](../.config/wlogout) |
 | Wallpaper | awww for pictures, mpvpaper for video | [`wallpaper`](../.local/bin/wallpaper) |
 | App themes | GTK 2/3/4, Qt 5/6, Kvantum, Dolphin | [`gtk-4.0/`](../.config/gtk-4.0) · [`qt6ct/`](../.config/qt6ct) · [`Kvantum/`](../.config/Kvantum) |
 | Boot and login | GRUB, Plymouth and SDDM themes, with an optional video login screen | [`setup/`](../Documents/setup) |
@@ -60,7 +60,7 @@ Everything shares one theme, and every shortcut is searchable with <kbd>SUPER</k
 | Shell | fish + Starship | [`config.fish`](../.config/fish/config.fish) · [`starship.toml`](../.config/starship.toml) |
 | Editor | Neovim | [`nvim/`](../.config/nvim) |
 | Files | yazi (Dolphin is the graphical one) | [`yazi/`](../.config/yazi) |
-| Tools | eza, bat, fzf, zoxide, btop, fastfetch, lazygit | [`bat/`](../.config/bat) · [`btop/`](../.config/btop) · [`fastfetch/`](../.config/fastfetch) |
+| Tools | eza, bat, fzf (live previews), zoxide, btop, fastfetch, lazygit, delta, cava, duf, dust | [`bat/`](../.config/bat) · [`btop/`](../.config/btop) · [`cava/`](../.config/cava) · [`lazygit/`](../.config/lazygit) · [`fastfetch/`](../.config/fastfetch) |
 
 <details>
 <summary><b>Neovim</b>: built for learning</summary>
@@ -106,6 +106,7 @@ It also shows git status next to files and previews images, code, archives and S
 
 ### Extras
 
+- **Antigravity (`agy` + App):** custom Catppuccin Mocha Purple theme ([`catppuccin-mocha-purple.json`](../.gemini/antigravity-cli/themes/catppuccin-mocha-purple.json)), powerline [status line](../.gemini/antigravity-cli/statusline.py), desktop launchers (`SUPER + U / SHIFT + U / CTRL + U / Y`), Waybar button, and [done-alert + guardian hooks](../.config/agy-hooks).
 - **Claude Code:** a powerline [status line](../.claude/statusline.py) and [knight-rice](../Projects/claude-mods/mods/knight-rice), a mod with a pixel mascot and a `/themes` picker that recolors Claude Code, the status line and kitty together. [sidebar](../Projects/claude-mods/mods/sidebar) adds a panel with recent chats to click open a live view of everything Claude is doing and the files it changed (`Ctrl+Alt+S`). [guardian](../Projects/claude-mods/mods/guardian) explains commands in plain English and stops dangerous ones, [done-alert](../Projects/claude-mods/mods/done-alert) tells you when Claude is finished, [status-deck](../Projects/claude-mods/mods/status-deck) shows plan usage, music and Neovim tips, and [quick-commands](../Projects/claude-mods/mods/quick-commands) adds `/dots`, `/update-system` and `/cheat`.
 - **Anki:** [catppuccin_deckout](../.local/share/Anki2/addons21/catppuccin_deckout), an add-on with a matching theme, stats dashboard, XP, achievements and a five-minute sprint mode.
 - **Animated wallpapers:** a [generator](../Documents/setup/animated-wallpapers/make.py) for original looping scenes such as neon grids, starfields and pixel-art castles.
@@ -132,6 +133,9 @@ The ones worth knowing first. <kbd>SUPER</kbd> + <kbd>/</kbd> lists them all.
 | `Print` | Screenshot an area and draw on it |
 | `CTRL + Print` | Record an area |
 | `SUPER + SHIFT + T` | Copy text from the screen (OCR) |
+| `SUPER + ALT + A` | Switch audio output (also middle-click volume pill) |
+| `SUPER + SHIFT + M` | Floating audio visualizer (`cava`) |
+| `SUPER + U` / `Y` | Antigravity CLI (`SHIFT+U` all chats, `CTRL+U` new) / App |
 | `SUPER + G` | Game mode |
 | `SUPER + L` / `M` | Lock / power menu |
 
@@ -151,6 +155,9 @@ In [`~/.local/bin`](../.local/bin):
 | `gamemode` | Turn effects off for more FPS |
 | `nightlight` | Warmer screen colors |
 | `claude-term` | Open Claude Code: new, continue or resume |
+| `agy-term`, `agy-alerts` | Open Antigravity CLI (`agy`) and toggle finish alerts |
+| `audio-switch` | Pick default PipeWire audio output in rofi and move live streams |
+| `cava-float` | Floating Catppuccin audio visualizer |
 | `btop-float` | System monitor in a floating window |
 | `update-system` | Update everything with paru |
 | `hypr-plugins-build` | Rebuild the Hyprland plugins after an update |
@@ -185,6 +192,7 @@ If `checkout` says files would be overwritten, move those files somewhere safe a
 | 5 | `sudo bash 5-animated-wallpapers.sh` | Video wallpapers and login screen |
 | 6 | `sudo bash 6-yazi-extras.sh` | Optional: more yazi previews |
 | 7 | `sudo bash 7-neovim.sh` | Neovim, language servers, formatters |
+| 8 | `sudo bash 8-decked-out-extras.sh` | `git-delta`, `cava`, `duf`, `dust`, cleanup of unused duplicate apps |
 
 **3. Make it yours.** Some things are specific to my machine:
 

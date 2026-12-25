@@ -9,7 +9,7 @@ flock -n 9 || exit 0                       # only one supervisor per session
 pkill -x waybar
 alive() { [ -S "${XDG_RUNTIME_DIR:-/tmp}/hypr/$SIG/.socket.sock" ]; }
 while alive; do
-  waybar >>"$HOME/.cache/waybar.log" 2>&1 &
+  waybar >"$HOME/.cache/waybar.log" 2>&1 &
   wpid=$!
   while kill -0 "$wpid" 2>/dev/null; do
     alive || { kill "$wpid"; exit 0; }     # session gone: stop the bar and ourselves

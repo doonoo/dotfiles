@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# cava-float — floating Catppuccin audio visualizer (SUPER + SHIFT + M)
+if ! command -v cava >/dev/null 2>&1; then
+  notify-send -a "cava" "cava not installed yet" "Run: sudo bash ~/Documents/setup/8-decked-out-extras.sh"
+  exit 1
+fi
+exec kitty --class cava-float --title "Visualizer" cava

@@ -22,9 +22,20 @@
   "transition-time": 200,
   "hide-on-clear": true,
   "hide-on-action": true,
-  "widgets": ["title", "dnd", "mpris", "volume", "notifications"],
+  "widgets": ["title", "buttons-grid", "dnd", "mpris", "volume", "notifications"],
   "widget-config": {
-    "title": { "text": "Notifications", "clear-all-button": true, "button-text": "Clear all" },
+    "title": { "text": "Control Center", "clear-all-button": true, "button-text": "Clear all" },
+    "buttons-grid": {
+      "buttons-per-row": 3,
+      "actions": [
+        { "label": "󰖔  Night", "command": "nightlight" },
+        { "label": "󰊘  Game", "command": "gamemode" },
+        { "label": "󰝟  Mute", "command": "swayosd-client --output-volume mute-toggle" },
+        { "label": "󰋩  Wall", "command": "wallpaper random" },
+        { "label": "󰒓  Prefs", "command": "swaync-client -t -sw && hypr-settings" },
+        { "label": "󰌾  Lock", "command": "swaync-client -t -sw && loginctl lock-session" }
+      ]
+    },
     "dnd":   { "text": "Do not disturb" },
     "mpris": { "image-size": 72, "image-radius": 12 },
     "volume": { "label": "󰕾" }

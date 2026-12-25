@@ -1,0 +1,43 @@
+{
+  "name": "Catppuccin Mocha Purple",
+  "base": "dark",
+  "light": false,
+  "paintScreen": false,
+  "cursor": "#b4befe",
+  "colors": {
+    "bg": "#1e1e2e",
+    "fg": "#cdd6f4",
+    "accent": "#cba6f7",
+    "border": "#45475a",
+    "userFg": "#89b4fa",
+    "agentFg": "#a6e3a1",
+    "addFg": "#a6e3a1",
+    "addBg": "#233734",
+    "addWordBg": "#2f5349",
+    "removeFg": "#f38ba8",
+    "removeBg": "#3b2333",
+    "removeWordBg": "#5c2d42",
+    "lineNumFg": "#6c7086",
+    "toolFg": "#b4befe",
+    "taskFg": "#74c7ec",
+    "errorFg": "#f38ba8",
+    "warningFg": "#f9e2af",
+    "linkFg": "#89b4fa",
+    "mutedFg": "#a6adc8",
+    "dimFg": "#6c7086",
+    "hoverBg": "#313244",
+    "searchBg": "#45475a",
+    "searchActiveBg": "#585b70"
+  },
+  "code": {
+    "keyword": "#cba6f7",
+    "string": "#a6e3a1",
+    "comment": "#6c7086",
+    "number": "#fab387",
+    "type": "#f9e2af",
+    "func": "#89b4fa",
+    "atom": "#fab387",
+    "variable": "#cdd6f4",
+    "builtin": "#74c7ec"
+  }
+}
