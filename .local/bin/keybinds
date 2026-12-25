@@ -1,19 +1,403 @@
 #!/usr/bin/env python3
-"""Searchable list of Hyprland keybinds (SUPER + /)."""
-import json, subprocess
+"""Smart, context-aware hotkey cheat sheet for your whole desktop.
 
-MODS = [(64, "SUPER"), (1, "SHIFT"), (4, "CTRL"), (8, "ALT")]
-binds = json.loads(subprocess.run(["hyprctl", "binds", "-j"], capture_output=True, text=True).stdout)
-lines = []
-for b in binds:
-    desc = b.get("description")
-    if not desc:
-        continue
-    mods = " + ".join(name for bit, name in MODS if b["modmask"] & bit)
-    key = b["key"].replace("mouse_down", "Scroll down").replace("mouse_up", "Scroll up")
-    combo = f"{mods} + {key}" if mods else key
-    lines.append(f"{combo:<30} {desc}")
+Usage:
+  keybinds              Auto-detect the focused app (even inside kitty!) and show its hotkeys
+  keybinds pick         Pick any app's cheat sheet in rofi
+  keybinds all          Search EVERY hotkey across every app at once
+  keybinds <app>        Open a specific sheet in rofi (hypr, agy, claude, kitty, nvim, yazi, lazygit, btop, brave, dolphin)
+  keybinds --print [app]  Print a cheat sheet in the terminal (used by the `keys` fish command)
+"""
+import json, os, subprocess, sys
 
-subprocess.run(["rofi", "-dmenu", "-i", "-p", "Keybinds",
-                "-theme-str", "window {width: 780px;} listview {lines: 14;}"],
-               input="\n".join(lines), text=True, stdout=subprocess.DEVNULL)
+I_DESKTOP = chr(0xF0379)  # monitor
+I_AGY     = chr(0xF02AD)  # google / agy
+I_CLAUDE  = "✦"
+I_TERM    = chr(0xF120)   # terminal
+I_NVIM    = chr(0xE6AE)   # neovim
+I_YAZI    = chr(0xF07B)   # folder
+I_GIT     = chr(0xE702)   # git
+I_BTOP    = chr(0xF080)   # chart
+I_WEB     = chr(0xF059F)  # web
+I_ALL     = chr(0xF0349)  # search
+I_ARROW   = chr(0xF0142)  # chevron right
+
+
+def run_cmd(cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=2, **kw).stdout
+    except Exception:
+        return ""
+
+
+def hypr_binds():
+    MODS = [(64, "SUPER"), (1, "SHIFT"), (4, "CTRL"), (8, "ALT")]
+    try:
+        binds = json.loads(run_cmd(["hyprctl", "binds", "-j"]))
+    except Exception:
+        return []
+    rows = []
+    for b in binds:
+        desc = b.get("description")
+        if not desc:
+            continue
+        mods = " + ".join(name for bit, name in MODS if b["modmask"] & bit)
+        key = b["key"].replace("mouse_down", "Scroll down").replace("mouse_up", "Scroll up")
+        combo = f"{mods} + {key}" if mods else key
+        rows.append((combo, desc))
+    return rows
+
+
+STATIC_SHEETS = {
+    "agy": (f"{I_AGY}  Antigravity (agy + App)", [
+        ("SUPER + U",                "Continue your last agy chat"),
+        ("SUPER + SHIFT + U",        "All chats (Agent View)"),
+        ("SUPER + CTRL + U",         "Start a brand-new agy chat"),
+        ("SUPER + Y",                "Open Antigravity Desktop App"),
+        ("/new  (or /clear)",        "Start a fresh conversation in this window"),
+        ("/resume",                  "Browse & open past chats (F2 rename, F4 delete)"),
+        ("Alt + [  /  Alt + ]",      "Open Agent View (all chats) / back to chat"),
+        ("Shift + Tab",              "Cycle mode: default -> accept-edits -> auto -> plan"),
+        ("@",                        "Attach a file or folder to your message"),
+        ("/plan",                    "Draft a reviewable plan before editing"),
+        ("/diff",                    "View changes made in this session"),
+        ("/model  /  /effort",       "Change AI model or thinking level"),
+        ("/theme  /  /statusline",   "Change color theme or status bar"),
+        ("/compact  /  /rewind",     "Shrink long chat / roll back to earlier turn"),
+        ("/btw <question>",          "Ask a quick side question without derailing"),
+        ("/usage  /  /hooks",        "Check quota usage / view active hooks"),
+        ("Alt + Enter  /  Ctrl + J", "Insert a new line without sending"),
+        ("Ctrl + G",                 "Write a long prompt in Neovim"),
+        ("Ctrl + O",                 "Expand / collapse tool details"),
+        ("Esc  /  Ctrl + C",         "Stop the current reply"),
+        ("Ctrl + D  /  /exit",       "Quit agy"),
+        ("agy-alerts on|quiet|off",  "Control finish sound & pop-up (in terminal)"),
+        ("ag / agc / agv",           "Fish shortcuts: new / continue / Agent View"),
+    ]),
+    "claude": (f"{I_CLAUDE}  Claude Code", [
+        ("SUPER + A",                "Continue your last Claude Code chat"),
+        ("SUPER + SHIFT + A",        "Pick a past Claude Code chat"),
+        ("SUPER + CTRL + A",         "Start a new Claude Code chat"),
+        ("SUPER + D",                "Open Claude Desktop"),
+        ("Ctrl + Alt + S",           "Toggle sidebar (recent chats, live activity, diffs)"),
+        ("Ctrl + X, Tab",            "Focus sidebar (1 both, 2 chats, 3 activity, 4 changes)"),
+        ("/themes  /  /scene",       "Recolor Claude + kitty / change pixel scenery"),
+        ("/alerts on|quiet|off|test","Control finish notification & sound"),
+        ("/explain [cmd]",           "Plain-English explanation of a command"),
+        ("/dots",                    "Pick changed dotfiles to commit & push"),
+        ("/update-system",           "Update Arch packages in a new window"),
+        ("/cheat",                   "Show Claude mods cheat sheet"),
+        ("/deck usage|music|tips",   "Toggle status deck rows above prompt"),
+        ("Shift + Tab",              "Cycle permission mode (plan / auto-accept / ask)"),
+        ("Esc  (twice)",             "Stop reply / rewind to an earlier message"),
+        ("cc / ccc / ccr",           "Fish shortcuts: new / continue / resume"),
+    ]),
+    "kitty": (f"{I_TERM}  Terminal (kitty + fish + fzf)", [
+        ("SUPER + Return  (or Q)",   "Open a new terminal"),
+        ("Ctrl + Shift + Enter",     "Split terminal pane"),
+        ("Ctrl + Shift + \\",        "Vertical split (side by side)"),
+        ("Ctrl + Shift + -",         "Horizontal split (top & bottom)"),
+        ("Ctrl + Shift + Arrows",    "Move between terminal panes"),
+        ("Ctrl + Shift + Z",         "Zoom current pane fullscreen / back"),
+        ("Ctrl + Shift + T",         "New tab in same folder"),
+        ("Ctrl + Shift + =  /  0",   "Bigger font / reset font size"),
+        ("Ctrl + Shift + A, M / L",  "More / less window opacity"),
+        ("Ctrl + R",                 "Fuzzy search command history (fzf)"),
+        ("Ctrl + T",                 "Fuzzy find file with live bat preview"),
+        ("Alt + C",                  "Fuzzy jump to subfolder with live tree preview"),
+        ("y",                        "Open yazi file manager (cd's on quit)"),
+        ("z <part>  (via cd)",       "Jump to any folder you visit often (zoxide)"),
+        ("..  /  ...",               "Go up 1 / 2 folders"),
+        ("ls / ll / la / lt",        "Colorful file list / details / hidden / tree"),
+        ("up / in / un",             "paru update / install / remove package"),
+        ("lg / v / dot",             "lazygit / Neovim / dotfiles git"),
+        ("keys [app]",               "Print any app's hotkeys right in terminal"),
+        ("temps  /  snaps",          "CPU & GPU temps / list btrfs snapshots"),
+    ]),
+    "nvim": (f"{I_NVIM}  Neovim", [
+        ("i  /  Esc",                "Insert mode (type) / Normal mode (commands)"),
+        ("Ctrl + S  (or Space w)",   "Save file"),
+        ("Space q  /  Space Q",      "Quit window / Quit everything"),
+        ("Space  (pause)",           "Open key menu showing every Space shortcut"),
+        ("Space Space",              "Find file in project"),
+        ("Space /",                  "Search text across all files"),
+        ("Space y  /  Space e",      "Open yazi / file tree"),
+        ("Space g g",                "Open lazygit"),
+        ("Space |  /  Space _",      "Split side by side / top and bottom"),
+        ("Ctrl + h/j/k/l",           "Move between splits"),
+        ("Shift + H  /  Shift + L",  "Previous / next open file (buffer)"),
+        ("gd  /  K  /  grn",         "Go to definition / Hover docs / Rename symbol"),
+        ("Space c f",                "Format current file"),
+        ("u  /  Ctrl + R",           "Undo / Redo"),
+        ("v  (then J / K)",          "Select text / move selected lines down or up"),
+        ("/word  (n / N / Esc)",     "Search (next / prev / clear highlight)"),
+        ("Space h l",                "Open your Neovim practice plan (LEARN.md)"),
+        ("Space h t  /  Space u h",  "30-min interactive tutor / toggle habit coach"),
+    ]),
+    "yazi": (f"{I_YAZI}  yazi (Terminal File Manager)", [
+        ("SUPER + SHIFT + E  (or y)","Open yazi"),
+        ("Arrows  /  Enter",         "Move / open file or enter folder"),
+        ("Left  /  H / L",           "Parent folder / back / forward"),
+        ("gg  /  G  /  .",           "Top / bottom / toggle hidden files"),
+        ("g h / d / D / p / P / c",  "Jump: home / Downloads / Docs / Pics / Projects / .config"),
+        ("z  /  Z",                  "Fuzzy jump / frequent folders (zoxide)"),
+        ("f  /  /  /  s  /  S",      "Filter / find / search names / search inside files"),
+        ("Space  /  Ctrl + A",       "Select file / select all"),
+        ("y  /  x  /  p",            "Copy / cut / paste"),
+        ("a  /  r",                  "New file (end with / for folder) / rename"),
+        ("d  /  D",                  "Move to trash / DELETE FOREVER"),
+        ("T  /  J / K  /  Tab",      "Big preview / scroll preview / file details"),
+        (", m  /  , s  /  , n",      "Sort by date / size / name"),
+        ("C  /  c m  /  c c",        "Compress / permissions / copy path"),
+        ("t t  /  1-9  /  M",        "New tab / switch tab / USB drives"),
+        ("E  /  !",                  "Open folder in Dolphin / open shell here"),
+        ("q  /  Q",                  "Quit (shell follows folder) / quit & stay put"),
+        ("F2  /  F1",                "yazi cheat sheet / full key list"),
+    ]),
+    "lazygit": (f"{I_GIT}  lazygit", [
+        ("lg  (or Space g g in nvim)","Open lazygit"),
+        ("1 - 5  /  Tab",            "Switch panels (Status, Files, Branches, Commits, Stash)"),
+        ("Space",                    "Stage / unstage file (or hunk)"),
+        ("a",                        "Stage / unstage all files"),
+        ("c",                        "Commit staged changes"),
+        ("P  /  p",                  "Push / Pull"),
+        ("Enter  /  Esc",            "Enter file to stage single lines / go back"),
+        ("d",                        "Discard changes (asks first)"),
+        ("z  /  Ctrl + Z",           "Undo last git action"),
+        ("n  /  Space (Branches)",   "New branch / checkout branch"),
+        ("s  /  S",                  "Stash changes / view stashes"),
+        ("?  /  q",                  "Full key menu / Quit"),
+    ]),
+    "btop": (f"{I_BTOP}  btop (System Monitor)", [
+        ("SUPER + SHIFT + B",        "Open floating btop"),
+        ("f  /  Del",                "Filter processes by name / clear filter"),
+        ("Left / Right",             "Change process sort column (CPU, Mem, etc.)"),
+        ("r  /  e",                  "Reverse sort / toggle process tree view"),
+        ("t  /  K",                  "Terminate (gentle) / Kill (force) selected process"),
+        ("1 / 2 / 3 / 4",            "Toggle CPU / Mem / Net / Process boxes"),
+        ("p",                        "Cycle view presets"),
+        ("Esc  /  q",                "Menu & options / Quit"),
+    ]),
+    "brave": (f"{I_WEB}  Brave Browser", [
+        ("SUPER + B",                "Open Brave"),
+        ("Ctrl + T  /  Ctrl + W",    "New tab / close tab"),
+        ("Ctrl + Shift + T",         "Reopen last closed tab"),
+        ("Ctrl + Tab / 1-8 / 9",     "Next tab / jump to tab 1-8 / last tab"),
+        ("Ctrl + L",                 "Focus address bar"),
+        ("Ctrl + F",                 "Find on page"),
+        ("Ctrl + Shift + N",         "New Private window"),
+        ("Ctrl + + / - / 0",         "Zoom in / out / reset"),
+        ("Alt + Left / Right",       "Back / Forward"),
+        ("F12  /  Ctrl + Shift + I", "Developer Tools"),
+    ]),
+    "dolphin": (f"{I_YAZI}  Dolphin (File Manager)", [
+        ("SUPER + E",                "Open Dolphin"),
+        ("Ctrl + H  (or Alt + .)",   "Show / hide hidden files"),
+        ("F3",                       "Toggle split view (two folders side by side)"),
+        ("F4",                       "Toggle built-in terminal at bottom"),
+        ("Ctrl + T  /  Ctrl + W",    "New tab / close tab"),
+        ("Ctrl + L",                 "Edit folder path bar"),
+        ("F2  /  F10",               "Rename / New folder"),
+        ("Alt + Up / Left / Right",  "Parent folder / back / forward"),
+        ("Ctrl + F",                 "Search files"),
+    ]),
+    "todoist": (f"{chr(0xF0132)}  Todoist", [
+        ("q",                        "Quick add a new task"),
+        ("Ctrl + K",                 "Open Command Menu (jump anywhere)"),
+        ("/",                        "Search tasks"),
+        ("m",                        "Show / hide left sidebar"),
+        ("g then i / t / u",         "Go to Inbox / Today / Upcoming"),
+        ("g then f / p",             "Go to Filters & Labels / Projects"),
+        ("j / k  (or Up / Down)",    "Move between tasks"),
+        ("e",                        "Complete selected task"),
+        ("u",                        "Undo last action"),
+        ("?",                        "Show Todoist's own shortcut menu"),
+    ]),
+}
+
+SHEET_ORDER = ["hypr", "agy", "claude", "kitty", "nvim", "yazi", "lazygit", "btop", "brave", "dolphin", "todoist"]
+
+ALIASES = {
+    "desktop": "hypr", "hyprland": "hypr", "wm": "hypr",
+    "antigravity": "agy", "antigravity-app": "agy",
+    "claude-code": "claude",
+    "terminal": "kitty", "fish": "kitty", "fzf": "kitty", "shell": "kitty",
+    "vim": "nvim", "neovim": "nvim",
+    "git": "lazygit", "lg": "lazygit",
+    "files": "yazi", "browser": "brave", "web": "brave",
+}
+
+
+def get_sheet(key):
+    if key == "hypr":
+        return f"{I_DESKTOP}  Desktop (Hyprland)", hypr_binds()
+    return STATIC_SHEETS[key]
+
+
+def child_comms(pid):
+    """Collect command names of all descendant processes of pid."""
+    children = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/stat") as f:
+                s = f.read()
+            lpar, rpar = s.find("("), s.rfind(")")
+            comm = s[lpar + 1:rpar]
+            ppid = int(s[rpar + 2:].split()[1])
+            children.setdefault(ppid, []).append((int(entry), comm))
+        except Exception:
+            pass
+    found, stack = [], [pid]
+    while stack:
+        cur = stack.pop()
+        for cpid, comm in children.get(cur, []):
+            found.append(comm.lower())
+            stack.append(cpid)
+    return found
+
+
+def detect_active_sheet():
+    try:
+        win = json.loads(run_cmd(["hyprctl", "activewindow", "-j"]))
+    except Exception:
+        return "hypr"
+    cls = (win.get("class") or "").lower()
+    title = (win.get("title") or "").lower()
+    pid = win.get("pid") or 0
+
+    if cls in ("agy", "antigravity-app") or "antigravity" in cls:
+        return "agy"
+    if cls in ("claude-code", "com.anthropic.claude") or "claude" in cls:
+        return "claude"
+    if cls == "yazi-float":
+        return "yazi"
+    if cls == "btop-float":
+        return "btop"
+    if "brave" in cls or "chromium" in cls or "firefox" in cls:
+        return "brave"
+    if "dolphin" in cls:
+        return "dolphin"
+    if "todoist" in cls or "todoist" in title:
+        return "todoist"
+
+    if cls == "kitty" and pid:
+        procs = child_comms(pid)
+        for p, sheet in (
+            ("nvim", "nvim"), ("vim", "nvim"), ("lazygit", "lazygit"),
+            ("yazi", "yazi"), ("btop", "btop"), ("agy", "agy"), ("claude", "claude"),
+        ):
+            if p in procs:
+                return sheet
+        for kw, sheet in (
+            ("nvim", "nvim"), ("lazygit", "lazygit"), ("yazi", "yazi"),
+            ("btop", "btop"), ("agy", "agy"), ("claude", "claude"),
+        ):
+            if kw in title:
+                return sheet
+        return "kitty"
+
+    return "hypr"
+
+
+def rofi(prompt, lines, width=820, visible=15):
+    p = subprocess.run(
+        ["rofi", "-dmenu", "-i", "-p", prompt,
+         "-theme-str", f"window {{width: {width}px;}} listview {{lines: {visible};}}"],
+        input="\n".join(lines), text=True, capture_output=True,
+    )
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+def show_all():
+    rows = [f"{I_ARROW}  Switch app / pick a single cheat sheet..."]
+    for key in SHEET_ORDER:
+        label, items = get_sheet(key)
+        tag = label.split("  ", 1)[-1].split(" (")[0]
+        for combo, desc in items:
+            rows.append(f"[{tag:<11}]  {combo:<26} {desc}")
+    pick = rofi(f"{I_ALL}  All Hotkeys", rows, width=920, visible=16)
+    if pick and pick.startswith(I_ARROW):
+        show_picker()
+
+
+def show_sheet(key):
+    label, items = get_sheet(key)
+    rows = [f"{I_ARROW}  Switch app / browse all cheat sheets..."]
+    for combo, desc in items:
+        rows.append(f"{combo:<30} {desc}")
+    pick = rofi(label, rows, width=840, visible=15)
+    if pick and pick.startswith(I_ARROW):
+        show_picker()
+
+
+def show_picker():
+    active = detect_active_sheet()
+    entries = []
+    mapping = {}
+    all_line = f"{I_ALL}  Search ALL hotkeys at once"
+    entries.append(all_line)
+    mapping[all_line] = "all"
+    for key in SHEET_ORDER:
+        label, items = get_sheet(key)
+        suffix = "   (current window)" if key == active else f"   ({len(items)} keys)"
+        line = f"{label}{suffix}"
+        entries.append(line)
+        mapping[line] = key
+    pick = rofi("Cheat Sheets", entries, width=600, visible=len(entries))
+    if not pick or pick not in mapping:
+        return
+    target = mapping[pick]
+    if target == "all":
+        show_all()
+    else:
+        show_sheet(target)
+
+
+def print_terminal(arg=None):
+    MAUVE, BLUE, DIM, RESET, BOLD = "\033[38;2;203;166;247m", "\033[38;2;137;180;250m", "\033[38;2;108;112;134m", "\033[0m", "\033[1m"
+    if not arg:
+        print(f"{MAUVE}{BOLD}Cheat sheets{RESET} {DIM}(run: keys <name>  or press SUPER + /){RESET}\n")
+        for key in SHEET_ORDER:
+            label, items = get_sheet(key)
+            print(f"  {BLUE}{key:<10}{RESET} {label} {DIM}({len(items)} keys){RESET}")
+        print(f"  {BLUE}{'all':<10}{RESET} {I_ALL}  Every hotkey together")
+        return
+    key = ALIASES.get(arg.lower(), arg.lower())
+    if key == "all":
+        for k in SHEET_ORDER:
+            print_terminal(k)
+            print()
+        return
+    if key not in SHEET_ORDER:
+        print(f"Unknown sheet '{arg}'. Try: {', '.join(SHEET_ORDER)}, all")
+        sys.exit(1)
+    label, items = get_sheet(key)
+    print(f"{MAUVE}{BOLD}{label}{RESET}")
+    print(f"{DIM}{'─' * 64}{RESET}")
+    for combo, desc in items:
+        print(f"  {BLUE}{BOLD}{combo:<28}{RESET} {desc}")
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] in ("--print", "-p"):
+        print_terminal(args[1] if len(args) > 1 else None)
+        return
+    if not args:
+        show_sheet(detect_active_sheet())
+        return
+    cmd = ALIASES.get(args[0].lower(), args[0].lower())
+    if cmd == "pick":
+        show_picker()
+    elif cmd == "all":
+        show_all()
+    elif cmd in SHEET_ORDER:
+        show_sheet(cmd)
+    else:
+        show_picker()
+
+
+if __name__ == "__main__":
+    main()

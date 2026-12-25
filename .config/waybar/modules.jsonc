@@ -241,8 +241,10 @@
   },
   "custom/keybinds": {
     "format": "",
-    "tooltip-format": "Keyboard shortcuts (SUPER + /)",
-    "on-click": "keybinds"
+    "tooltip-format": "Hotkey cheat sheets\nClick: current app (SUPER + /)\nRight-click: pick any app (SUPER + SHIFT + /)\nMiddle-click: search all hotkeys",
+    "on-click": "keybinds",
+    "on-click-right": "keybinds pick",
+    "on-click-middle": "keybinds all"
   },
   "custom/claude": {
     "format": "✦",

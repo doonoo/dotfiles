@@ -41,6 +41,7 @@ if status is-interactive
     abbr -a agc  'agy -c'
     abbr -a agv  'agy agentview'
     abbr -a lg   'lazygit'
+    alias keys   'keybinds --print'
     abbr -a up   'paru -Syu'
     abbr -a in   'paru -S'
     abbr -a un   'paru -Rns'
