@@ -45,11 +45,12 @@ Set them in a deck's Options (gear icon). One preset per subject:
 | Spanish · Sentences             | 5       | Spanish Sentence Mining |
 | Spanish · Grammar               | 4       | Spanish Grammar |
 | Spanish · Vocab                 | 3       | Español, Frequency Dictionary v2, Core 1000, Cheat Sheet |
+| Spanish · Patterns              | 10      | Spanish Pattern Drills |
 | Mechanics                       | 3       | Automotive Mechanic, Foundational Maintenance, Starter Systems, Tools Mastery |
 | Chinese                         | 5       | Chinese Beginner (Simplified) |
 | Chinese · Traditional (paused)  | 0       | Chinese Beginner (Traditional), paused until Simplified is going well |
 
-The limit counts per top-level deck, so about 52 new cards a day in total.
+The limit counts per top-level deck, so about 62 new cards a day for these decks.
 All presets (except Default) share: learning steps 1m 10m, relearn 10m,
 reviews/day 9999, bury new/review/interday siblings, leech = tag only,
 desired retention 90% (Network+ 92%).
