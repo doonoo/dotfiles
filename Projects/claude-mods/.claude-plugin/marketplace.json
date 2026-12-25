@@ -8,6 +8,11 @@
       "name": "knight-rice",
       "source": "./mods/knight-rice",
       "description": "Pixel knight mascot, pixel scenes and a /themes picker for Claude Code"
+    },
+    {
+      "name": "sidebar",
+      "source": "./mods/sidebar",
+      "description": "Sidebar with recent chats you can click to open and a detailed live view of what Claude is doing"
     }
   ]
 }

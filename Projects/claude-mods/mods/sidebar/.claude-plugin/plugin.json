@@ -1,0 +1,10 @@
+{
+  "name": "sidebar",
+  "version": "0.1.0",
+  "description": "A sidebar for Claude Code: recent chats you can click to open, and a detailed live view of everything Claude is doing.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "doonoo"
+  },
+  "license": "MIT"
+}

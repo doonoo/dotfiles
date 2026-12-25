@@ -106,7 +106,7 @@ It also shows git status next to files and previews images, code, archives and S
 
 ### Extras
 
-- **Claude Code:** a powerline [status line](../.claude/statusline.py) and [knight-rice](../Projects/claude-mods/mods/knight-rice), a mod with a pixel mascot and a `/themes` picker that recolors Claude Code, the status line and kitty together.
+- **Claude Code:** a powerline [status line](../.claude/statusline.py) and [knight-rice](../Projects/claude-mods/mods/knight-rice), a mod with a pixel mascot and a `/themes` picker that recolors Claude Code, the status line and kitty together. [sidebar](../Projects/claude-mods/mods/sidebar) adds a panel with recent chats to click open and a live view of everything Claude is doing (`Ctrl+Alt+S`).
 - **Anki:** [catppuccin_deckout](../.local/share/Anki2/addons21/catppuccin_deckout), an add-on with a matching theme, stats dashboard, XP, achievements and a five-minute sprint mode.
 - **Animated wallpapers:** a [generator](../Documents/setup/animated-wallpapers/make.py) for original looping scenes such as neon grids, starfields and pixel-art castles.
 

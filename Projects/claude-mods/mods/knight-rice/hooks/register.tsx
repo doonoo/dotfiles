@@ -52,22 +52,34 @@ async function applyTheme($: EngineInterface, id: string, everywhere: boolean) {
   try { await $.theme.set(desktopLook(t)) } catch { /* desktop only */ }
 }
 
+async function loadInfo($: EngineInterface) {
+  const run = async (argv: string[]) => (await $.process.run(argv)).stdout.trim()
+  const user = await run(['id', '-un'])
+  const pwd = await run(['pwd'])
+  const home = await run(['sh', '-c', 'printf %s "$HOME"'])
+  let branch = await run(['git', 'branch', '--show-current']).catch(() => '')
+  if (!branch && pwd === home) branch = 'dotfiles'
+  await update($, infoAtom, () => ({
+    user: user.charAt(0).toUpperCase() + user.slice(1),
+    folder: pwd === home ? '~' : pwd.replace(home, '~'),
+    branch,
+  }))
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'themes', description: 'Pick a theme for Claude Code, the status line and kitty' })
-    const run = async (argv: string[]) => (await $.process.run(argv)).stdout.trim()
-    const user = await run(['id', '-un'])
-    const pwd = await run(['pwd'])
-    const home = await run(['sh', '-c', 'printf %s "$HOME"'])
-    let branch = await run(['git', 'branch', '--show-current']).catch(() => '')
-    if (!branch && pwd === home) branch = 'dotfiles'
-    await update($, infoAtom, () => ({
-      user: user.charAt(0).toUpperCase() + user.slice(1),
-      folder: pwd === home ? '~' : pwd.replace(home, '~'),
-      branch,
-    }))
+    await loadInfo($)
     await applyTheme($, await read($, themeAtom), false)
     return next(e)
+  })
+
+  // Switching chats empties the session's values: fill the greeting in again
+  on('session.load', async ($, e, next) => {
+    const theme = await read($, themeAtom)
+    const done = await next(e)
+    if (!done.skip) { await update($, themeAtom, () => theme); await loadInfo($) }
+    return done
   })
 
   on('command.run', { command: 'themes' }, async $ => {

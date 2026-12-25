@@ -197,7 +197,8 @@
     "commit-commands@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
     "theme-examples@claude-plugins-official": true,
-    "knight-rice@emmanuel-mods": true
+    "knight-rice@emmanuel-mods": true,
+    "sidebar@emmanuel-mods": true
   },
   "extraKnownMarketplaces": {
     "emmanuel-mods": {
