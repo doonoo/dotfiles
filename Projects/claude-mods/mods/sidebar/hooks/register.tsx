@@ -1,8 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Chat, Entry, Look, Stats, View } from '../types'
+import type { Change, Chat, Entry, Look, Stats, View } from '../types'
 import { CHATS_PY } from './chats.js'
+import { mergeChange, type Hunk } from './changes.js'
 import { age, describe, firstRows, took } from './describe.js'
 
 const PANE = 'sidebar'
@@ -18,6 +19,8 @@ const currentAtom = atom({ plugin: 'sidebar', key: 'current' } as const, '', { s
 const logAtom = atom({ plugin: 'sidebar', key: 'log' } as const, [] as Entry[], { shape: 'log-1' })
 const statsAtom = atom({ plugin: 'sidebar', key: 'stats' } as const, NO_STATS, { shape: 'stats-1' })
 const viewAtom = atom({ plugin: 'sidebar', key: 'view' } as const, 'both' as View, { shape: 'view-1' })
+const changesAtom = atom({ plugin: 'sidebar', key: 'changes' } as const, [] as Change[], { shape: 'changes-1' })
+const openAtom = atom({ plugin: 'sidebar', key: 'open' } as const, '', { shape: 'open-1' })
 const detailAtom = atom({ plugin: 'sidebar', key: 'detail' } as const, true as boolean, { shape: 'detail-1' })
 const tickAtom = atom({ plugin: 'sidebar', key: 'tick' } as const, 0, { shape: 'tick-1' })
 const lookAtom = atom({ plugin: 'sidebar', key: 'look' } as const, LOOK, { shape: 'look-1' })
@@ -60,9 +63,10 @@ async function refreshUsage($: EngineInterface) {
 /** After the conversation is swapped the session's values start empty: fill them again. */
 async function afterSwap($: EngineInterface) {
   await update($, logAtom, () => [])
+  await update($, changesAtom, () => [])
   await update($, statsAtom, () => NO_STATS)
   const view = await $.store.get('view')
-  if (view === 'both' || view === 'chats' || view === 'activity') await update($, viewAtom, () => view)
+  if (view === 'both' || view === 'chats' || view === 'activity' || view === 'changes') await update($, viewAtom, () => view)
   await Promise.all([refreshLook($), refreshChats($), refreshUsage($)])
 }
 
@@ -106,7 +110,7 @@ export const register: Register = on => {
     })
     void (async () => {
       const view = await $.store.get('view')
-      if (view === 'both' || view === 'chats' || view === 'activity') await update($, viewAtom, () => view)
+      if (view === 'both' || view === 'chats' || view === 'activity' || view === 'changes') await update($, viewAtom, () => view)
       if (await $.store.get('closed') !== true) await $.ui.open({ id: PANE, title: 'Sidebar', backgroundColor: 'transparent' })
     })().catch(() => {})
     return started
@@ -180,6 +184,11 @@ export const register: Register = on => {
     try {
       const ran = await next(e)
       const r = ran as { deny?: string; text?: unknown; isError?: boolean }
+      if (r.deny === undefined && !r.isError && (e.tool === 'Edit' || e.tool === 'Write')) {
+        const made = (ran as { result?: { structuredPatch?: Hunk[]; originalFile?: string | null; content?: string } }).result
+        const path = String((e as unknown as { file_path?: unknown }).file_path ?? '')
+        if (made && path) await update($, changesAtom, list => mergeChange(list, path, made, Date.now()))
+      }
       const out = r.deny ?? (typeof r.text === 'string' ? r.text : '')
       await settle($, id, { status: r.deny !== undefined || r.isError ? 'err' : 'ok', out: out.slice(0, 3000), ms: Date.now() - at })
       return ran
@@ -206,7 +215,9 @@ export const register: Register = on => {
 
   // ── Drawing ──────────────────────────────────────────────────────────
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text, Button, Code } = $.ui.resolve(e)
+    const changes = await read($, changesAtom)
+    const opened = await read($, openAtom)
     const [chats, current, log, stats, view, full, look] = [
       await read($, chatsAtom), await read($, currentAtom), await read($, logAtom), await read($, statsAtom),
       await read($, viewAtom), await read($, detailAtom), await read($, lookAtom)]
@@ -226,7 +237,7 @@ export const register: Register = on => {
     const filled = Math.round(Math.min(100, stats.percent) / 10)
     const header = (
       <Box flexDirection="column">
-        <Box flexDirection="row" gap={2}>{tab('1', 'both', 'Both')}{tab('2', 'chats', 'Chats')}{tab('3', 'activity', 'Activity')}</Box>
+        <Box flexDirection="row" gap={2}>{tab('1', 'both', 'Both')}{tab('2', 'chats', 'Chats')}{tab('3', 'activity', 'Activity')}{tab('4', 'changes', changes.length ? `Changes ${changes.length}` : 'Changes')}</Box>
         <Text wrap="truncate-end">
           <Text color={stats.working ? YELLOW : GREEN}>{stats.working ? '● working ' + took(now - stats.started) : '● ready'}</Text>
           {stats.model ? <Text color={look.muted}>{`  ${stats.model.replace(/^claude-/, '')}${stats.effort ? ' · ' + stats.effort : ''}`}</Text> : null}
@@ -300,6 +311,25 @@ export const register: Register = on => {
       )
     }
     const activity = [...log].reverse()
+    const changeRow = (c: Change) => {
+      const name = c.path.split('/').pop() ?? c.path
+      const folder = c.path.slice(0, -name.length - 1)
+      const isOpen = opened === c.path
+      return (
+        <Box flexDirection="column">
+          <Button key={`change-${c.path}`} plain onPress={() => update($, openAtom, was => (was === c.path ? '' : c.path))}>
+            <Text color={look.accent}>{isOpen ? '▾ ' : '▸ '}</Text>
+            <Text color={look.text} bold={isOpen}>{name}</Text>
+            {c.isNew ? <Text color={look.accent2}>{'  new'}</Text> : null}
+            <Text color={GREEN}>{`  +${c.added}`}</Text>
+            <Text color={RED}>{` -${c.removed}`}</Text>
+            <Text color={look.muted}>{`  ${age(c.at, now)}`}</Text>
+          </Button>
+          <Text wrap="truncate-start" color={look.muted}>{`  ${folder}`}</Text>
+          {isOpen && c.patch ? <Code format="diff" path={c.path} source={c.patch} /> : null}
+        </Box>
+      )
+    }
 
     return (
       <Box flexDirection="column" paddingX={1} gap={1}>
@@ -311,12 +341,17 @@ export const register: Register = on => {
             {chatActions}
           </Box>
         ) : null}
-        {rule(view === 'chats' ? `All chats (${chats.length})` : 'Live activity, newest first')}
+        {rule(view === 'changes' ? `Files Claude changed (${changes.length})` : view === 'chats' ? `All chats (${chats.length})` : 'Live activity, newest first')}
         <Box flexDirection="column" overflowY="scroll">
           {view === 'chats'
             ? chatRows.map(chatRow)
+            : view === 'changes'
+              ? changes.length
+                ? changes.map(changeRow)
+                : <Text color={look.muted}>No files changed yet in this chat.</Text>
             : activity.length ? activity.map(entryRow) : <Text color={look.muted}>Nothing yet. Ask Claude something.</Text>}
         </Box>
+        {view === 'changes' ? <Text color={look.muted}>Click a file to see what changed. Files changed by a command are not listed.</Text> : null}
         <Box flexDirection="row" gap={2}>
           {view === 'chats' ? <Button key="refresh" plain hotkey="r" dimColor onPress={() => refreshChats($)}>refresh</Button>
             : <Button key="detail" plain hotkey="d" dimColor onPress={() => update($, detailAtom, d => !d)}>{full ? 'less detail' : 'more detail'}</Button>}

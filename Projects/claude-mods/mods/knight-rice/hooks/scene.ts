@@ -33,7 +33,7 @@ export function buildScene(t: Theme, cols: number, rows: number): Grid {
   set(cols - 9, 2, '●', mix(t.bg, t.accent3, 0.6))
 
   // distant rolling hills
-  for (let x = 0; x < cols; x++) {
+  if (t.scene !== 'space' && t.scene !== 'ocean') for (let x = 0; x < cols; x++) {
     const h = Math.round(3 + 2 * Math.sin(x / 9) + 1.5 * Math.sin(x / 3.7 + 1))
     for (let y = ground; y > ground - h; y--) set(x, y, '█', far)
   }
@@ -66,6 +66,43 @@ export function buildScene(t: Theme, cols: number, rows: number): Grid {
     set(mid, ground - keepH - 1, '│', near); set(mid + 1, ground - keepH - 2, '▶', glow)   // flag
     for (let y = ground; y > ground - 3; y--) for (let x = mid - 1; x <= mid + 1; x++) set(x, y, ' ', t.bg) // gate
     set(mid - 1, ground - 3, '▗', near); set(mid + 1, ground - 3, '▖', near)
+  } else if (t.scene === 'mountains') {
+    const snow = mix(t.bg, t.fg, 0.3)
+    const peak = (cx: number, h: number, color: string, cap: boolean) => {
+      for (let k = 0; k < h; k++) {
+        const w = Math.floor(k * 1.7)
+        for (let i = -w; i <= w; i++) set(cx + i, ground - h + 1 + k, '█', cap && k < h / 4 ? snow : color)
+      }
+    }
+    for (let x = 0; x < cols + 14; x += 16 + Math.floor(r() * 10)) peak(x, 3 + Math.floor(r() * 5), far, false)
+    for (let x = 6; x < cols + 14; x += 26 + Math.floor(r() * 16)) peak(x, Math.min(sceneH, 6 + Math.floor(r() * 5)), near, true)
+  } else if (t.scene === 'ocean') {
+    const depth = Math.min(6, sceneH - 5)
+    for (let x = 0; x < cols; x++) {
+      const top = ground - depth + Math.round(Math.sin(x / 5) + 0.6 * Math.sin(x / 2.3))
+      for (let y = top; y <= ground; y++) set(x, y, y === top ? '▄' : '█', y < ground - depth / 2 ? far : near)
+      if (r() < 0.12) set(x, top + 2, '~', glow)
+    }
+    // a sailing ship, resting on the waves
+    const cx = Math.floor(cols * 0.6), deck = ground - depth - 1
+    for (let i = -7; i <= 7; i++) set(cx + i, deck, '█', near)
+    for (let i = -5; i <= 5; i++) set(cx + i, deck + 1, '█', near)
+    for (let k = 1; k <= 6; k++) { set(cx, deck - k, '│', near); for (let i = 1; i <= 7 - k; i++) set(cx + i, deck - k, '█', far) }
+    set(cx, deck - 7, '▶', glow)
+  } else if (t.scene === 'space') {
+    for (let i = 0; i < Math.floor(cols * rows / 60); i++) set(Math.floor(r() * cols), Math.floor(r() * ground), r() < 0.2 ? '✦' : '·', star)
+    const ball = (cx: number, cy: number, size: number, color: string) => {
+      for (let y = -size; y <= size; y++) for (let x = -size * 2; x <= size * 2; x++)
+        if ((x / 2) ** 2 + y * y <= size * size) set(cx + x, cy + y, '█', color)
+    }
+    const px = Math.floor(cols * 0.62), py = Math.floor(ground * 0.5), size = Math.min(6, Math.floor(ground / 4))
+    ball(px, py, size, near)
+    for (let x = -size * 3 - 2; x <= size * 3 + 2; x++) set(px + x, py + Math.round(-x / 9), '━', glow)   // ring
+    ball(Math.floor(cols * 0.2), Math.floor(ground * 0.75), 2, far)
+    for (let x = 0; x < cols; x++) {                                                                       // ground with craters
+      const h = 2 + Math.round(Math.sin(x / 11) + 0.5 * Math.sin(x / 4))
+      for (let y = ground; y > ground - h; y--) set(x, y, '█', near)
+    }
   } else {
     // pine forest
     let x = 1
@@ -112,11 +149,23 @@ const KNIGHT = [
 ]
 export type Cell = { ch: string; fg?: string; bg?: string }
 /** Two pixel rows per text row, drawn with half blocks. */
-export function knight(t: Theme): Cell[][] {
-  const pal: Record<string, string> = { O: '#6b7a45', o: '#4a5530', G: '#28282c', B: t.accent2, M: '#3e3e4a', W: t.fg, V: '#8a7a55', P: '#5c5238', F: t.accent }
+export type Face = 'watch' | 'left' | 'right' | 'win' | 'hurt' | 'sleep'
+// Rows 8 and 9 are the eyes: E takes a color from the mood
+const FACES: Record<Face, [string, string]> = {
+  watch: ['...MWWMMMMWWM...', '...MMMMMMMMMM...'],
+  left:  ['...WWMMMMWWMM...', '...MMMMMMMMMM...'],
+  right: ['...MMWWMMMMWW...', '...MMMMMMMMMM...'],
+  win:   ['...MEEMMMMEEM...', '...MEEMMMMEEM...'],
+  hurt:  ['...EMMMMMMMME...', '...MEEMMMMEEM...'],
+  sleep: ['...MMMMMMMMMM...', '...MEEMMMMEEM...'],
+}
+export function knight(t: Theme, face: Face = 'watch'): Cell[][] {
+  const E = face === 'hurt' ? t.ansi[1]! : face === 'win' ? t.ansi[2]! : t.muted
+  const rows = KNIGHT.map((row, y) => (y === 8 ? FACES[face][0] : y === 9 ? FACES[face][1] : row))
+  const pal: Record<string, string> = { E, O: '#6b7a45', o: '#4a5530', G: '#28282c', B: t.accent2, M: '#3e3e4a', W: t.fg, V: '#8a7a55', P: '#5c5238', F: t.accent }
   const out: Cell[][] = []
-  for (let y = 0; y < KNIGHT.length; y += 2) {
-    const top = KNIGHT[y]!, bot = KNIGHT[y + 1] ?? ''
+  for (let y = 0; y < rows.length; y += 2) {
+    const top = rows[y]!, bot = rows[y + 1] ?? ''
     out.push([...top].map((a, x) => {
       const ta = pal[a], ba = pal[bot[x] ?? '.']
       if (ta && ba) return { ch: '▀', fg: ta, bg: ba }

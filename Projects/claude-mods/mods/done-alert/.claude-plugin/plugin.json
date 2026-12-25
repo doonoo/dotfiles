@@ -1,0 +1,10 @@
+{
+  "name": "done-alert",
+  "version": "0.1.0",
+  "description": "A sound and a pop-up when Claude finishes or needs you, only when you are looking at another window.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "doonoo"
+  },
+  "license": "MIT"
+}

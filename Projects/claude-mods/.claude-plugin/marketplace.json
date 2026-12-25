@@ -13,6 +13,26 @@
       "name": "sidebar",
       "source": "./mods/sidebar",
       "description": "Sidebar with recent chats you can click to open and a detailed live view of what Claude is doing"
+    },
+    {
+      "name": "guardian",
+      "source": "./mods/guardian",
+      "description": "Explains commands in plain English when Claude asks permission, and stops the dangerous ones."
+    },
+    {
+      "name": "done-alert",
+      "source": "./mods/done-alert",
+      "description": "A sound and a pop-up when Claude finishes or needs you, only when you are looking at another window."
+    },
+    {
+      "name": "status-deck",
+      "source": "./mods/status-deck",
+      "description": "A line above the prompt with your plan usage, the song playing, and a Neovim key to learn while Claude works."
+    },
+    {
+      "name": "quick-commands",
+      "source": "./mods/quick-commands",
+      "description": "Your own shortcuts: /dots saves your dotfiles, /update-system updates Arch, /cheat lists every key."
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "name": "status-deck",
+  "version": "0.1.0",
+  "description": "A line above the prompt with your plan usage, the song playing, and a Neovim key to learn while Claude works.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "doonoo"
+  },
+  "license": "MIT"
+}

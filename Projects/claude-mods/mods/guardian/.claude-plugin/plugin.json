@@ -1,0 +1,10 @@
+{
+  "name": "guardian",
+  "version": "0.1.0",
+  "description": "Explains commands in plain English when Claude asks permission, and stops the dangerous ones.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "doonoo"
+  },
+  "license": "MIT"
+}

@@ -198,7 +198,11 @@
     "lua-lsp@claude-plugins-official": true,
     "theme-examples@claude-plugins-official": true,
     "knight-rice@emmanuel-mods": true,
-    "sidebar@emmanuel-mods": true
+    "sidebar@emmanuel-mods": true,
+    "guardian@emmanuel-mods": true,
+    "done-alert@emmanuel-mods": true,
+    "status-deck@emmanuel-mods": true,
+    "quick-commands@emmanuel-mods": true
   },
   "extraKnownMarketplaces": {
     "emmanuel-mods": {

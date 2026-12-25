@@ -1,0 +1,10 @@
+{
+  "name": "quick-commands",
+  "version": "0.1.0",
+  "description": "Your own shortcuts: /dots saves your dotfiles, /update-system updates Arch, /cheat lists every key.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "doonoo"
+  },
+  "license": "MIT"
+}

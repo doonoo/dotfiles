@@ -17,7 +17,8 @@ export type Stats = {
   model: string; effort: string; percent: number; usd: number
   started: number; working: boolean; tools: number; steps: number
 }
-export type View = 'both' | 'chats' | 'activity'
+export type View = 'both' | 'chats' | 'activity' | 'changes'
+export type Change = { path: string; added: number; removed: number; isNew: boolean; at: number; patch: string }
 export type Look = { accent: string; accent2: string; accent3: string; surface: string; text: string; muted: string }
 
 declare module 'claude-code' {
@@ -28,6 +29,8 @@ declare module 'claude-code' {
       log: Shaped<Entry[]>
       stats: Shaped<Stats>
       view: Shaped<View>
+      changes: Shaped<Change[]>
+      open: Shaped<string>
       detail: Shaped<boolean>
       tick: Shaped<number>
       look: Shaped<Look>

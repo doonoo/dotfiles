@@ -1,4 +1,5 @@
-export type Scene = 'castle' | 'city' | 'forest'
+export type Scene = 'castle' | 'city' | 'forest' | 'mountains' | 'ocean' | 'space'
+export const SCENES: readonly Scene[] = ['castle', 'city', 'forest', 'mountains', 'ocean', 'space']
 export type Theme = {
   id: string; name: string; scene: Scene
   bg: string; fg: string; crust: string; surface: string; muted: string
