@@ -47,6 +47,10 @@ if status is-interactive
     abbr -a un   'paru -Rns'
     abbr -a snaps 'snapper -c root list'
     abbr -a v    'nvim'
+    abbr -a ytsync   'python3 ~/Documents/setup/yt-music-sync.py'
+    abbr -a ytstatus 'python3 ~/Documents/setup/yt-music-sync.py --status'
+    abbr -a ytupdate 'python3 ~/Documents/setup/yt-music-sync.py --refresh'
+    abbr -a ytpick   'python3 ~/Documents/setup/yt-music-pick.py'
     command -q nvim; and set -gx EDITOR nvim   # programs that open an editor use Neovim
 
     # Dotfiles (bare repo in ~/.dotfiles)
