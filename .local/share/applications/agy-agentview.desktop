@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity CLI — All chats
+Comment=Agent View: every agy chat and what waits on you
+Exec=agy-term view
+Icon=antigravity-app
+Keywords=agy;antigravity;gemini;ai;assistant;chat;code;
+Categories=Development;Utility;

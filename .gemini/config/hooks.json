@@ -1,0 +1,17 @@
+{
+  "done-alert": {
+    "Stop": [
+      { "type": "command", "command": "/home/emmanuel/.config/agy-hooks/done-alert.sh", "timeout": 10 }
+    ]
+  },
+  "guardian": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          { "type": "command", "command": "node /home/emmanuel/.config/agy-hooks/guardian/hook.ts", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

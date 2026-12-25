@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# agy-term [new|view|continue] — open the Antigravity CLI (agy) in a kitty window, in your home folder
+case "${1:-continue}" in
+  new)         args="" ;;
+  view|resume) args="agentview" ;;
+  continue)    args="-c" ;;
+esac
+exec kitty --class agy --directory "$HOME" fish -C "agy $args"

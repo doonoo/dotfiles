@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# agy-alerts [on|quiet|off|test] — pop-up + sound when Antigravity finishes (only while you look at another window)
+f="$HOME/.config/agy-hooks/done-alert.mode"
+case "$1" in
+  on|quiet|off) echo "$1" > "$f" ;;
+  test) printf '{"terminationReason":"NO_TOOL_CALL","fullyIdle":true,"cwd":"%s","lastUserInput":"This is a test"}' "$HOME" \
+          | ALERT_FORCE=1 "$HOME/.config/agy-hooks/done-alert.sh" >/dev/null; echo "Sent a test alert."; exit 0 ;;
+  "") ;;
+  *) echo "usage: agy-alerts [on|quiet|off|test]"; exit 1 ;;
+esac
+echo "Antigravity alerts: $(cat "$f" 2>/dev/null || echo on)   (change: agy-alerts on | quiet | off | test)"

@@ -249,6 +249,13 @@
     "on-click-right": "claude-term resume",
     "on-click-middle": "claude-term new"
   },
+  "custom/agy": {
+    "format": "󰊭",
+    "tooltip-format": "Antigravity CLI (agy)\nClick: continue last chat (SUPER + U)\nRight-click: all chats, Agent View (SUPER + SHIFT + U)\nMiddle-click: new chat (SUPER + CTRL + U)\nAntigravity App: SUPER + Y",
+    "on-click": "agy-term continue",
+    "on-click-right": "agy-term view",
+    "on-click-middle": "agy-term new"
+  },
   "custom/recording": {
     "exec": "screenrec status",
     "return-type": "json",

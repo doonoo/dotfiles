@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity CLI — Continue
+Comment=Jump back into your last agy chat
+Exec=agy-term continue
+Icon=antigravity-app
+Keywords=agy;antigravity;gemini;ai;assistant;chat;code;
+Categories=Development;Utility;

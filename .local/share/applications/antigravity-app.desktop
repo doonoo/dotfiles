@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Antigravity App
+GenericName=Agentic Desktop Application
+Comment=Antigravity - Agentic Desktop Application
+Exec=/home/emmanuel/Applications/Antigravity.AppImage %U
+TryExec=/home/emmanuel/Applications/Antigravity.AppImage
+Terminal=false
+Type=Application
+Icon=antigravity-app
+StartupWMClass=antigravity-app
+X-AppImage-Version=2.43.1
+MimeType=x-scheme-handler/antigravity;
+Categories=Development;

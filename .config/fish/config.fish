@@ -17,8 +17,8 @@ if status is-interactive
     set -g fish_color_user cba6f7
     set -g fish_pager_color_prefix cba6f7
 
-    # Show system info when opening a new terminal (not inside Claude Code / VS Code)
-    if not set -q CLAUDECODE; and not set -q VSCODE_PID; and test "$TERM" = xterm-kitty
+    # Show system info when opening a new terminal (not inside Claude Code / Antigravity / VS Code)
+    if not set -q CLAUDECODE; and not set -q ANTIGRAVITY_AGENT; and not set -q VSCODE_PID; and test "$TERM" = xterm-kitty
         fastfetch
     end
 
@@ -35,6 +35,9 @@ if status is-interactive
     abbr -a cc   'claude'
     abbr -a ccr  'claude --resume'
     abbr -a ccc  'claude --continue'
+    abbr -a ag   'agy'
+    abbr -a agc  'agy -c'
+    abbr -a agv  'agy agentview'
     abbr -a up   'paru -Syu'
     abbr -a in   'paru -S'
     abbr -a un   'paru -Rns'
@@ -66,3 +69,7 @@ end
 
 # Ring the terminal bell when sudo asks for a password (kitty turns that into a notification)
 set -gx SUDO_PROMPT (printf '\a')'[sudo] password for %p: '
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/emmanuel/.local/bin" $PATH

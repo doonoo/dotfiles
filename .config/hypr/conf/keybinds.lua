@@ -30,6 +30,10 @@ bind(mod .. " + A",            d.exec_cmd("claude-term continue"), "Claude Code:
 bind(mod .. " + SHIFT + A",    d.exec_cmd("claude-term resume"),   "Claude Code: pick a past chat")
 bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code: new chat")
 bind(mod .. " + D",            d.exec_cmd("claude-desktop"),       "Claude Desktop")
+bind(mod .. " + U",            d.exec_cmd("agy-term continue"), "Antigravity CLI: continue last chat")
+bind(mod .. " + SHIFT + U",    d.exec_cmd("agy-term view"),     "Antigravity CLI: all chats (Agent View)")
+bind(mod .. " + CTRL + U",     d.exec_cmd("agy-term new"),      "Antigravity CLI: new chat")
+bind(mod .. " + Y",            d.exec_cmd("antigravity"),       "Antigravity App")
 bind(mod .. " + O",              d.exec_cmd("stably-orca"), "Orca (agents workspace)")
 
 -- Helpers
