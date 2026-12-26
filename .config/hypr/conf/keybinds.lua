@@ -8,10 +8,26 @@ local fileManager = "dolphin"
 local browser     = "brave"
 local launcher    = "rofi -show drun"
 
+_G.KEYBIND_ACTIONS = {}
 local function bind(keys, action, desc, opts)
     opts = opts or {}
     opts.description = desc
+    _G.KEYBIND_ACTIONS[#_G.KEYBIND_ACTIONS + 1] = { keys = keys, desc = desc, action = action }
     hl.bind(keys, action, opts)
+end
+
+-- Run any registered Hyprland bind by its description (used when clicking items in `keybinds`)
+function run_keybind_by_desc(desc)
+    for _, b in ipairs(_G.KEYBIND_ACTIONS) do
+        if b.desc == desc then
+            if type(b.action) == "function" then
+                b.action()
+            else
+                hl.dispatch(b.action)
+            end
+            return
+        end
+    end
 end
 
 -- Apps
