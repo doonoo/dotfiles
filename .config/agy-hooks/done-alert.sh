@@ -27,9 +27,8 @@ if [ -z "$ALERT_FORCE" ]; then
 fi
 cwd=$(j .cwd); folder=$(basename "${cwd:-$HOME}")
 asked=$(j .lastUserInput | tr '\n' ' ' | cut -c1-90)
-(
-  notify-send -a Antigravity -i antigravity-app "$title" "${asked:+$asked
-}in $folder"
-  [ "$mode" = quiet ] || pw-play --volume 0.6 "/usr/share/sounds/freedesktop/stereo/$sound.oga"
-) >/dev/null 2>&1 &
+sound_opt=()
+[ "$mode" = quiet ] || sound_opt=(--sound "/usr/share/sounds/freedesktop/stereo/$sound.oga")
+"$HOME/.local/bin/notify-focus" --class 'agy|antigravity-app' --title "$folder" "${sound_opt[@]}" -- -a Antigravity -i antigravity-app "$title" "${asked:+$asked
+}in $folder" >/dev/null 2>&1
 exit 0

@@ -1,4 +1,4 @@
-/* swaync · Catppuccin Mocha (purple/blue Control Center) */
+/* swaync · Catppuccin Mocha (purple/blue Control Center, no grey focus/group boxes) */
 @define-color base     #1e1e2e;
 @define-color mantle   #181825;
 @define-color crust    #11111b;
@@ -12,26 +12,115 @@
 @define-color lavender #b4befe;
 @define-color red      #f38ba8;
 
+/* Override SwayNC's built-in grey CSS variables */
+:root {
+  --cc-bg: rgba(30, 30, 46, 0.94);
+  --noti-border-color: rgba(69, 71, 90, 0.85);
+  --noti-bg: 30, 30, 46;
+  --noti-bg-alpha: 0.94;
+  --noti-bg-darker: #181825;
+  --noti-bg-hover: #313244;
+  --noti-bg-focus: transparent;
+  --noti-close-bg: #313244;
+  --noti-close-bg-hover: #f38ba8;
+  --text-color: #cdd6f4;
+  --text-color-disabled: #6c7086;
+  --bg-selected: #cba6f7;
+  --border-radius: 14px;
+}
+
 * { font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif; font-size: 13px; }
 
-.notification-row { outline: none; background: transparent; }
-.notification-row:focus, .notification-row:hover { background: transparent; }
+notificationwindow, blankwindow { background: transparent; }
 
+/* Kill the default grey focus/selection box around rows and stacked groups */
+.notification-row,
+.notification-row:focus,
+.notification-row:hover,
+.notification-group,
+.notification-group:focus,
+.notification-group:hover,
+.control-center-list,
+.control-center-list row,
+.control-center-list row:focus,
+.control-center-list row:hover,
+.control-center-list row:selected {
+  outline: none;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.notification-row .notification-background {
+  padding: 4px 10px;
+  background: transparent;
+}
+
+.notification-row .notification-background .notification,
 .notification {
-  background: alpha(@base, 0.92);
-  border: 1px solid alpha(@surface1, 0.8);
+  background: alpha(@base, 0.94);
+  border: 1px solid alpha(@surface1, 0.85);
   border-radius: 14px;
-  margin: 6px 12px;
+  margin: 0;
   padding: 0;
   box-shadow: 0 4px 14px alpha(@crust, 0.5);
 }
 .notification.critical { border-color: @red; }
-.notification-content { padding: 10px; }
-.notification-default-action, .notification-action {
-  background: transparent; border: none; color: @text; border-radius: 14px;
+
+.notification-group.collapsed .notification-row .notification {
+  background-color: @base;
+  border-color: alpha(@surface1, 0.85);
 }
-.notification-default-action:hover, .notification-action:hover { background: alpha(@surface0, 0.6); }
-.notification-action { border-top: 1px solid @surface0; border-radius: 0 0 14px 14px; }
+.notification-group.collapsed .notification-row:not(:last-child) .notification {
+  background-color: @mantle;
+}
+
+.notification-group .notification-group-headers {
+  margin: 4px 14px;
+  color: @mauve;
+}
+.notification-group .notification-group-headers .notification-group-header {
+  color: @mauve;
+  font-weight: 700;
+}
+.notification-group .notification-group-buttons > button {
+  background: @surface0;
+  color: @text;
+  border: none;
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+.notification-group .notification-group-buttons > button:hover {
+  background: @surface1;
+  color: @blue;
+}
+
+.notification-content { padding: 10px; background: transparent; }
+
+.notification-row .notification-background .notification .notification-default-action,
+.notification-default-action,
+.notification-action {
+  background: transparent;
+  border: none;
+  color: @text;
+  border-radius: 14px;
+}
+.notification-row .notification-background .notification .notification-default-action:hover,
+.notification-default-action:hover,
+.notification-action:hover {
+  background: alpha(@surface0, 0.75);
+}
+.notification-action > button {
+  background: @surface0;
+  color: @text;
+  border: 1px solid alpha(@surface1, 0.8);
+  border-radius: 10px;
+}
+.notification-action > button:hover {
+  background: @surface1;
+  border-color: @mauve;
+  color: @blue;
+}
 
 .summary   { color: @text; font-weight: 700; font-size: 14px; }
 .time      { color: @overlay0; font-size: 11px; margin-right: 24px; }

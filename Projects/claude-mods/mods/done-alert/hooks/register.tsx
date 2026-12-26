@@ -30,7 +30,7 @@ async function alert($: EngineInterface, title: string, body: string, sound: str
     if (m === 'off' && !always) return
     if (!always && (await $.process.run(['sh', '-c', LOOKING])).exitCode === 0) return
     const folder = (await $.session.cwd()).split('/').pop() || '/'
-    if (title) await $.process.run(['notify-send', '-a', 'Claude Code', '-i', 'utilities-terminal', title, `${body}\nin ${folder}`])
+    if (title) await $.process.run(['notify-focus', '--class', 'claude-code|com\\.anthropic\\.Claude', '--title', folder, '--', '-a', 'Claude Code', '-i', 'utilities-terminal', title, `${body}\nin ${folder}`])
     if (m !== 'quiet') await $.process.run(['pw-play', '--volume', '0.6', `${SOUNDS}/${sound}.oga`])
   } catch { /* an alert must never get in the way */ }
 }
