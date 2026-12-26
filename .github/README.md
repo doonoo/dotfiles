@@ -123,7 +123,7 @@ The ones worth knowing first. <kbd>SUPER</kbd> + <kbd>/</kbd> lists them all.
 | `SUPER + B` | Browser |
 | `SUPER + C` | Close window |
 | `SUPER + arrows` | Move focus (add `SHIFT` to move the window) |
-| `SUPER + 1-5` | Desktop on this screen (add `SHIFT` to send the window) |
+| `SUPER + 1-9 / 0` | Desktop 1–5 (left screen) or 6–0 (right screen); add `SHIFT` to move window |
 | `SUPER + Tab` | Overview of all desktops with live previews |
 | `SUPER + V` / `F` | Float / fullscreen |
 | `SUPER + X` | Stack windows as tabs |

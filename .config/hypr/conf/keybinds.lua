@@ -123,20 +123,16 @@ bind(mod .. " + CTRL + up",    d.window.resize({ x = 0, y = -step, relative = tr
 bind(mod .. " + CTRL + down",  d.window.resize({ x = 0, y =  step, relative = true }), "Resize taller",   { repeating = true })
 
 -- Workspaces
--- Each screen has its own desktops 1-5. Behind the scenes the left screen
--- uses workspaces 1-5 and the right screen 6-10 (see hyprland.lua).
-local function on_this_screen(n)
-    local m = hl.get_active_monitor()
-    if m and m.name == "HDMI-A-3" then return n + 5 end
-    return n
-end
-for i = 1, 5 do
-    bind(mod .. " + " .. i,
-        function() hl.dispatch(d.focus({ workspace = on_this_screen(i) })) end,
-        "Go to desktop " .. i .. " (this screen)")
-    bind(mod .. " + SHIFT + " .. i,
-        function() hl.dispatch(d.window.move({ workspace = on_this_screen(i) })) end,
-        "Move window to desktop " .. i .. " (this screen)")
+-- Left screen (HDMI-A-4): desktops 1-5. Right screen (HDMI-A-3): desktops 6-9, 0 (= 10).
+for i = 1, 10 do
+    local key   = (i == 10) and "0" or tostring(i)
+    local side  = (i <= 5) and "left screen" or "right screen"
+    bind(mod .. " + " .. key,
+        d.focus({ workspace = i }),
+        "Go to desktop " .. key .. " (" .. side .. ")")
+    bind(mod .. " + SHIFT + " .. key,
+        d.window.move({ workspace = i }),
+        "Move window to desktop " .. key .. " (" .. side .. ")")
 end
 bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "Toggle scratchpad")
 bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")

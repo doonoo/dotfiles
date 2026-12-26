@@ -54,15 +54,16 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #workspaces { padding: 0 6px; }
 #workspaces button {
   color: @overlay0;
-  padding: 0 6px;
+  padding: 0 7px;
   margin: 4px 1px;
   border-radius: 10px;
   transition: all 0.25s cubic-bezier(.25,1,.5,1);
 }
+#workspaces button:not(.empty):not(.active) { color: @text; }
 #workspaces button.active {
   color: @crust;
   background: linear-gradient(45deg, @mauve, @blue);
-  padding: 0 14px;
+  padding: 0 12px;
 }
 #workspaces button.urgent { color: @red; }
 #workspaces button:hover  { background: @surface0; color: @text; }

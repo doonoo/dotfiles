@@ -152,7 +152,7 @@ ShellRoot {
                             spacing: 6
 
                             Text {
-                                text: "Desktop " + card.wsId + (card.windows.length ? "  ·  " + card.windows.length : "")
+                                text: "Desktop " + (card.wsId === 10 ? "0" : card.wsId) + (card.windows.length ? "  ·  " + card.windows.length : "")
                                 color: card.wsId === win.activeId ? root.mauve : root.subtext
                                 font { family: "JetBrainsMono Nerd Font"; pixelSize: 13; bold: card.wsId === win.activeId }
                             }
