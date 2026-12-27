@@ -53,6 +53,8 @@ bind(mod .. " + U",            d.exec_cmd("agy-term continue"), "Antigravity CLI
 bind(mod .. " + SHIFT + U",    d.exec_cmd("agy-term view"),     "Antigravity CLI: all chats (Agent View)")
 bind(mod .. " + CTRL + U",     d.exec_cmd("agy-term new"),      "Antigravity CLI: new chat")
 bind(mod .. " + Y",            d.exec_cmd("antigravity"),       "Antigravity App")
+bind(mod .. " + O",            d.exec_cmd("chatgpt"),           "ChatGPT Desktop")
+bind(mod .. " + SHIFT + O",    d.exec_cmd("kitty --class codex --directory \"$HOME\" fish -C codex"), "Codex CLI (OpenAI)")
 
 -- Helpers
 bind("ALT + TAB",              d.exec_cmd("rofi -show window"), "Switch window (search open windows)")

@@ -267,6 +267,13 @@
     "on-click-right": "agy-term view",
     "on-click-middle": "agy-term new"
   },
+  "custom/chatgpt": {
+    "format": "󰝧",
+    "tooltip-format": "ChatGPT / Codex\nClick: ChatGPT Desktop (SUPER + O)\nRight-click: Codex CLI (SUPER + SHIFT + O)\nMiddle-click: chatgpt.com in Brave",
+    "on-click": "chatgpt",
+    "on-click-right": "kitty --class codex --directory \"$HOME\" fish -C codex",
+    "on-click-middle": "brave https://chatgpt.com"
+  },
   "custom/recording": {
     "exec": "screenrec status",
     "return-type": "json",
