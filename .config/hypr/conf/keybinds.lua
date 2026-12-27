@@ -49,6 +49,8 @@ bind(mod .. " + A",            d.exec_cmd("claude-term continue"), "Claude Code:
 bind(mod .. " + SHIFT + A",    d.exec_cmd("claude-term resume"),   "Claude Code: pick a past chat")
 bind(mod .. " + CTRL + A",     d.exec_cmd("claude-term new"),      "Claude Code: new chat")
 bind(mod .. " + D",            d.exec_cmd("claude-desktop"),       "Claude Desktop")
+bind(mod .. " + SHIFT + D",    d.exec_cmd("deepseek-harness"),     "DeepSeek Harness Desktop")
+bind(mod .. " + CTRL + D",     d.exec_cmd("kitty --class deepseek --directory \"$HOME\" fish -C dsh-tui"), "DeepSeek TUI")
 bind(mod .. " + U",            d.exec_cmd("agy-term continue"), "Antigravity CLI: continue last chat")
 bind(mod .. " + SHIFT + U",    d.exec_cmd("agy-term view"),     "Antigravity CLI: all chats (Agent View)")
 bind(mod .. " + CTRL + U",     d.exec_cmd("agy-term new"),      "Antigravity CLI: new chat")

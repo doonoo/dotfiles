@@ -260,6 +260,13 @@
     "on-click-right": "claude-term resume",
     "on-click-middle": "claude-term new"
   },
+  "custom/deepseek": {
+    "format": "󰈺",
+    "tooltip-format": "DeepSeek\nClick: DeepSeek Harness Desktop (SUPER + SHIFT + D)\nRight-click: DeepSeek TUI (SUPER + CTRL + D)\nMiddle-click: chat.deepseek.com in Brave",
+    "on-click": "deepseek-harness",
+    "on-click-right": "kitty --class deepseek --directory \"$HOME\" fish -C dsh-tui",
+    "on-click-middle": "brave https://chat.deepseek.com"
+  },
   "custom/agy": {
     "format": "󰊭",
     "tooltip-format": "Antigravity CLI (agy)\nClick: continue last chat (SUPER + U)\nRight-click: all chats, Agent View (SUPER + SHIFT + U)\nMiddle-click: new chat (SUPER + CTRL + U)\nAntigravity App: SUPER + Y",
@@ -268,7 +275,7 @@
     "on-click-middle": "agy-term new"
   },
   "custom/chatgpt": {
-    "format": "󰝧",
+    "format": "󰝨",
     "tooltip-format": "ChatGPT / Codex\nClick: ChatGPT Desktop (SUPER + O)\nRight-click: Codex CLI (SUPER + SHIFT + O)\nMiddle-click: chatgpt.com in Brave",
     "on-click": "chatgpt",
     "on-click-right": "kitty --class codex --directory \"$HOME\" fish -C codex",
