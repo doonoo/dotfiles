@@ -15,4 +15,5 @@
   Commit + push config changes there. Commit identity is the GitHub no-reply address; never put a personal email in it.
 - Setup scripts live in `~/Documents/setup/`.
 - Antigravity desktop hooks: registered in `~/.gemini/config/hooks.json`, scripts in `~/.config/agy-hooks/` (done alert + guardian). Launcher: `agy-term`, keys SUPER+U / SHIFT+U / CTRL+U, App on SUPER+Y.
+- Google Drive research sync: when saving `.md` notes/research files for the user (e.g., in `~/Documents/`), also upload them to Google Drive under `Research/` (folder ID `1aYxLPQwwf8gzGrc1Po3Q9u_LNHGUDjT6`; `Research/ADHD/` is `1JW_mbnmybMno3bVlHtPrzGzma9yoXQvb`) using the `gdrive` plugin CLI (`gdrive mutate upload <file> --parent <folder-id>`).
 - The user is new to Linux: explain in plain words, keep it short.
