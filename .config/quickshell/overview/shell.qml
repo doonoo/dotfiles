@@ -47,6 +47,31 @@ ShellRoot {
         hypr("hl.dispatch(hl.dsp.window.move({ workspace = '" + id + "', window = 'address:" + addr + "', follow = false }))", true)
         refresh.restart()
     }
+    // Drag-to-bar state (driven by the hyprdrag Hyprland plugin via socket2)
+    property bool winDragging: false
+    property int dragSrcWs: 0
+    property int dragHoverWs: 0
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "hyprdrag") return
+            const parts = event.data.split(",")
+            const cmd = parts[0]
+            if (cmd === "start") {
+                root.dragSrcWs = parseInt(parts[1] || "0") || 0
+                root.dragHoverWs = 0
+                root.winDragging = true
+            } else if (cmd === "hover") {
+                root.dragHoverWs = parseInt(parts[1] || "0") || 0
+            } else if (cmd === "end") {
+                root.winDragging = false
+                root.dragHoverWs = 0
+                root.dragSrcWs = 0
+            }
+        }
+    }
+
     // Drag and drop state, shared by both screens (positions are in global desktop pixels)
     property var dragWin: null        // HyprlandToplevel being dragged
     property real dragW: 0
@@ -279,6 +304,118 @@ ShellRoot {
                     anchors.margins: 2
                     captureSource: root.dragWin ? root.dragWin.wayland : null
                     live: true
+                }
+            }
+        }
+    }
+
+    // Click-through drop target overlay over Waybar's desktop numbers while dragging a window
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: dwin
+            required property var modelData
+            screen: modelData
+            visible: root.winDragging && !root.open
+            color: "transparent"
+            anchors { top: true; left: true }
+            implicitWidth: 380
+            implicitHeight: 84
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "dragdrop"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: Region {}
+
+            readonly property var ids: root.idsFor(modelData.name)
+            readonly property var hmon: Hyprland.monitorFor(modelData)
+            readonly property int activeId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
+            readonly property bool hoveringHere: ids.indexOf(root.dragHoverWs) >= 0 && root.dragHoverWs !== root.dragSrcWs
+
+            // Matches Waybar's #workspaces pill at x=150, y=8, w=178, h=38
+            Rectangle {
+                id: dropPill
+                x: 150
+                y: 8
+                width: 178
+                height: 38
+                radius: 14
+                color: root.base
+                border.width: dwin.hoveringHere ? 2 : 1.5
+                border.color: dwin.hoveringHere ? root.blue : Qt.rgba(0.796, 0.651, 0.969, 0.78)
+
+                Row {
+                    x: 5
+                    y: 4
+                    spacing: 2
+
+                    Repeater {
+                        model: dwin.ids
+
+                        Rectangle {
+                            id: btn
+                            required property int modelData
+                            readonly property int wsId: modelData
+                            readonly property bool isSource: wsId === root.dragSrcWs
+                            readonly property bool isTarget: wsId === root.dragHoverWs && !isSource
+                            readonly property bool isActive: wsId === dwin.activeId
+                            width: 32
+                            height: 30
+                            radius: 10
+                            scale: isTarget ? 1.08 : 1.0
+                            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+
+                            gradient: isTarget ? targetGrad : null
+                            color: isTarget ? "transparent"
+                                : isSource ? root.surface0
+                                : isActive ? Qt.rgba(0.537, 0.706, 0.980, 0.18)
+                                : "transparent"
+                            border.width: isSource ? 1 : 0
+                            border.color: root.surface1
+
+                            Gradient {
+                                id: targetGrad
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: root.mauve }
+                                GradientStop { position: 1.0; color: root.blue }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: btn.wsId === 10 ? "0" : String(btn.wsId)
+                                color: btn.isTarget ? root.crust
+                                    : btn.isSource ? root.subtext
+                                    : root.text
+                                font {
+                                    family: "JetBrainsMono Nerd Font"
+                                    pixelSize: 13
+                                    bold: btn.isTarget || btn.isActive
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Floating drop confirmation pill directly beneath the workspace numbers
+            Rectangle {
+                visible: dwin.hoveringHere
+                x: Math.round(dropPill.x + (dropPill.width - width) / 2)
+                y: dropPill.y + dropPill.height + 6
+                width: Math.max(146, hintText.implicitWidth + 22)
+                height: 24
+                radius: 10
+                color: Qt.rgba(0.094, 0.094, 0.145, 0.96)
+                border.width: 1
+                border.color: root.blue
+
+                Text {
+                    id: hintText
+                    anchors.centerIn: parent
+                    text: "\u{F0142}  Move to Desktop " + (root.dragHoverWs === 10 ? "0" : root.dragHoverWs)
+                    color: root.text
+                    font { family: "JetBrainsMono Nerd Font"; pixelSize: 11; bold: true }
                 }
             }
         }

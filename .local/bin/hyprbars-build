@@ -1,21 +1,76 @@
 #!/usr/bin/env bash
-# Build the Hyprland plugins (hyprbars title bars + hyprglass glass look) for the Hyprland version that's installed now.
-# Run this after a Hyprland update if the title bars disappear.
+# Build the Hyprland plugins (hyprbars title bars + hyprglass glass look + hyprdrag top-bar drops)
+# for the Hyprland version that's installed now.
+# Run this after a Hyprland update if plugins disappear.
 set -e
 SRC="$HOME/.local/src/hyprland-plugins"
 OUT="$HOME/.local/lib/hyprland"
 ver=$(pacman -Q hyprland | awk '{print $2}' | cut -d- -f1)     # e.g. 0.57.2
 [ -d "$SRC" ] || git clone -q https://github.com/hyprwm/hyprland-plugins.git "$SRC"
-cd "$SRC"; git fetch -q --tags origin
+cd "$SRC"; git checkout -q -- hyprbars/barDeco.cpp hyprbars/main.cpp 2>/dev/null || true
+git fetch -q --tags origin
 # use the plugin code released for this Hyprland version (falls back to the newest)
 tag=$(git tag -l "v$ver*" | sort -V | tail -1)
 if [ -n "$tag" ]; then git checkout -q "$tag"; else git checkout -q origin/main; fi
+# Ensure releasing a hyprbars drag over a top-layer bar (like Waybar) cleanly ends the drag
+python3 - "$SRC/hyprbars/barDeco.cpp" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old_btn = """void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
+    if (!inputIsValid())
+        return;
+
+    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED) {
+        handleUpEvent(info);
+        return;
+    }
+
+    handleDownEvent(info, std::nullopt);
+}"""
+new_btn = """void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
+    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED) {
+        if (m_bDraggingThis || m_bCancelledDown || m_bDragPending) {
+            handleUpEvent(info);
+            return;
+        }
+        if (!inputIsValid())
+            return;
+        handleUpEvent(info);
+        return;
+    }
+
+    if (!inputIsValid())
+        return;
+
+    handleDownEvent(info, std::nullopt);
+}"""
+old_up = """void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+    if (m_pWindow.lock() != Desktop::focusState()->window())
+        return;"""
+new_up = """void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+    if (m_pWindow.lock() != Desktop::focusState()->window() && !m_bDraggingThis && !m_bCancelledDown && !m_bDragPending)
+        return;"""
+if old_btn in s:
+    s = s.replace(old_btn, new_btn, 1)
+if old_up in s:
+    s = s.replace(old_up, new_up, 1)
+p.write_text(s)
+PY
 make -C hyprbars clean >/dev/null 2>&1 || true
 make -C hyprbars all
 mkdir -p "$OUT"; install -m755 hyprbars/hyprbars.so "$OUT/hyprbars.so"
 echo "$ver" > "$OUT/hyprbars.version"
-echo "hyprbars built for Hyprland $ver. Reloading…"
-hyprctl reload >/dev/null && hyprctl configerrors
+echo "hyprbars built for Hyprland $ver."
+
+# ── hyprdrag (drag windows onto top-bar desktop numbers) ──
+if [ -d "$HOME/.local/src/hyprdrag" ]; then
+    make -C "$HOME/.local/src/hyprdrag" clean >/dev/null 2>&1 || true
+    make -C "$HOME/.local/src/hyprdrag" all
+    install -m755 "$HOME/.local/src/hyprdrag/hyprdrag.so" "$OUT/hyprdrag.so"
+    echo "$ver" > "$OUT/hyprdrag.version"
+    echo "hyprdrag built for Hyprland $ver."
+fi
 
 # ── hyprglass (liquid glass look) ──
 G="$HOME/.local/src/hyprglass"
@@ -27,5 +82,5 @@ else git checkout -q main && git reset -q --hard origin/main; fi
 make clean >/dev/null 2>&1 || true
 make -j"$(nproc)" >/dev/null
 install -m755 hyprglass.so "$OUT/hyprglass.so"; echo "$ver" > "$OUT/hyprglass.version"
-echo "hyprglass built for Hyprland $ver."
+echo "hyprglass built for Hyprland $ver. Reloading…"
 hyprctl reload >/dev/null && hyprctl configerrors

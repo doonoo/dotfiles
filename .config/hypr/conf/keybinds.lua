@@ -144,6 +144,9 @@ bind(mod .. " + CTRL + down",  d.window.resize({ x = 0, y =  step, relative = tr
 
 -- Workspaces
 -- Left screen (HDMI-A-4): desktops 1-5. Right screen (HDMI-A-3): desktops 6-9, 0 (= 10).
+-- Also bind numpad keys by keycode (KP_1..KP_0) so SUPER + numpad and SUPER + SHIFT + numpad
+-- work even though XKB treats numpad keys separately from the top number row (and Shift inverts Num Lock).
+local kp_codes = { "code:87", "code:88", "code:89", "code:83", "code:84", "code:85", "code:79", "code:80", "code:81", "code:90" }
 for i = 1, 10 do
     local key   = (i == 10) and "0" or tostring(i)
     local side  = (i <= 5) and "left screen" or "right screen"
@@ -153,6 +156,8 @@ for i = 1, 10 do
     bind(mod .. " + SHIFT + " .. key,
         d.window.move({ workspace = i }),
         "Move window to desktop " .. key .. " (" .. side .. ")")
+    hl.bind(mod .. " + " .. kp_codes[i],         d.focus({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. kp_codes[i], d.window.move({ workspace = i }))
 end
 bind(mod .. " + S",            d.workspace.toggle_special("magic"),          "Toggle scratchpad")
 bind(mod .. " + ALT + S",      d.window.move({ workspace = "special:magic" }), "Move window to scratchpad")

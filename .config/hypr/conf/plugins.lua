@@ -8,6 +8,7 @@
 -- Turn either off: set ENABLE_HYPRBARS / ENABLE_HYPRGLASS to false.
 local ENABLE_HYPRBARS  = true
 local ENABLE_HYPRGLASS = true
+local ENABLE_HYPRDRAG  = true
 
 local c = require("conf.colors")
 local dir = os.getenv("HOME") .. "/.local/lib/hyprland/"
@@ -84,5 +85,25 @@ if ENABLE_HYPRGLASS and built_for_running("hyprglass") then
         })
         hg.layer("swaync", { preset = "subtle" })
         hg.layer("rofi",   { preset = "subtle" })
+    end
+end
+
+-- ── hyprdrag (drag windows onto top-bar desktop numbers) ──
+if ENABLE_HYPRDRAG and built_for_running("hyprdrag") then
+    local ok = pcall(hl.plugin.load, dir .. "hyprdrag.so")
+    if ok and hl.plugin.hyprdrag then
+        hl.config({
+            plugin = {
+                hyprdrag = {
+                    enabled    = true,
+                    follow     = false,  -- true = switch to that desktop on drop (hold Shift to invert)
+                    bar_x      = 150,
+                    bar_y_max  = 54,
+                    bar_pad    = 5,
+                    button_w   = 32,
+                    button_gap = 2,
+                },
+            },
+        })
     end
 end

@@ -51,3 +51,4 @@ hl.window_rule({ match = { class = "^(floating-term)$" }, float = true, center =
 hl.layer_rule({ match = { namespace = "overview" }, blur = true, ignore_alpha = 0.3, animation = "fade" })
 hl.window_rule({ match = { class = "^(local\\.hypr\\.settings)$" }, size = "620 720" })
 hl.layer_rule({ match = { namespace = "wallpicker" }, blur = true, ignore_alpha = 0.3, animation = "fade" })
+hl.layer_rule({ match = { namespace = "dragdrop" },   no_anim = true })
